@@ -14,8 +14,9 @@ different concern in the pipeline:
    removal, script detection (Latin/CJK/Cyrillic/Arabic/etc.).
 2. `cache` — in-memory cache and shared HTTP sessions (per-source) to
    avoid redundant requests.
-3. `db_utils` — SQLite database creation, artist lookup, insertion, and
-   chart database discovery.
+3. `db_utils` — SQLite database creation, artist lookup, insertion,
+   chart database discovery, and per-table artist extraction for both the
+   legacy single-table schema and the multi-country schema.
 4. `artist_parser` — splitting collaborator strings into individual artist
    names.
 5. `country_utils` — validation and normalization of country names against
@@ -36,6 +37,7 @@ Dependencies
   `.country_utils` (sibling modules within the `utils` package).
 - External: none directly (re-export only; imports are resolved by each
   sibling module).
+- Downstream: `__main__` and any module that imports from `utils`.
 
 Requirements
 ------------
@@ -90,7 +92,9 @@ from .db_utils import (
     artist_in_database,
     count_artists_in_database,
     create_database,
+    get_artists_by_chart_table,
     get_artists_from_chart_db,
+    get_chart_tables,
     get_latest_chart_database,
     insert_artist,
 )
@@ -125,6 +129,8 @@ __all__ = [
     "insert_artist",
     "count_artists_in_database",
     "get_latest_chart_database",
+    "get_chart_tables",
+    "get_artists_by_chart_table",
     "get_artists_from_chart_db",
     # --- artist_parser (collaborator string splitting) ---
     "split_artists",
