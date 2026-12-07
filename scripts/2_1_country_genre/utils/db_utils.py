@@ -1,60 +1,54 @@
 """
-DB Utils - SQLite Database Operations for the Artist Database
+DB Utils
 ============================================================================
-Utility module for all SQLite database operations used by the artist
-database builder. Handles creation of the artist database, insertion and
-update of artist records, lookup of existing artists, and reading of
-artist names from the YouTube chart database produced by the scraper
-pipeline.
-
-The module manages two distinct databases:
-
-1. **Artist database** (`ARTIST_DB_PATH`) — the persistent store of
-   resolved artist metadata, with columns `name` (PK), `country`, and
-   `macro_genre`. Written by `insert_artist()` and read by
-   `artist_in_database()`.
-2. **Chart databases** (`CHARTS_DB_DIR/youtube_charts_YYYY-WW.db`) — the
-   weekly scraped chart snapshots. Read by
-   `get_artists_from_chart_db()` to enumerate artists that need metadata
-   resolution.
+SQLite operations for the persistent artist database and the weekly chart
+databases produced by the downloader.
 
 Features
 --------
-- Idempotent schema creation (`create_database()`) with automatic
-  migration for the `macro_genre` column on pre-existing tables.
-- Partial-update semantics on insert (`insert_artist()`): an existing
-  artist's `country` or `macro_genre` is only overwritten when the new
-  value is non-placeholder (`!= "Unknown"`), preserving previously
-  resolved data.
-- Safe artist-name extraction from chart databases
-  (`get_artists_from_chart_db()`) with tolerant column-name detection
-  (`"Artist Names"`, `"Artist"`, `"Artists"`, `"artist"`, `"Artista"`).
-- Collaborator-aware parsing: raw artist strings are split via
-  `split_artists()` before being added to the result set.
-- Chart-database discovery (`get_latest_chart_database()`) by parsing the
-  ISO week from the filename (`youtube_charts_YYYY-WW.db`) with a
-  fallback to file modification time.
+- Idempotent schema creation and migration for the `artist` table.
+- Selective upsert (`insert_artist`) that only fills missing or `Unknown`
+  fields, preserving previously resolved metadata.
+- Discovery of every chart table in a weekly database: the legacy
+  `chart_data` table and the multi-country `chart_data_<country>` family.
+- Per-table artist extraction (`get_artists_by_chart_table`) so the
+  orchestrator can process and report progress table by table.
+- Union extraction (`get_artists_from_chart_db`) retained for backward
+  compatibility with older callers and single-table databases.
+- Tolerant artist-column detection across scraper versions and
+  collaborator-aware splitting via `split_artists()`.
 
 Dependencies
 ------------
 - Internal: `..config` (ARTIST_DB_PATH, CHARTS_DB_DIR, logger),
   `.artist_parser` (split_artists).
 - External: sqlite3, re, pathlib, typing (stdlib).
+- Downstream: `__main__` (pipeline orchestrator), `utils/__init__.py`.
 
 Requirements
 ------------
-- Python 3.7+
+- Python 3.7+.
 - `ARTIST_DB_PATH` and `CHARTS_DB_DIR` must be configured in `config.py`.
-- The chart databases must follow the naming convention
+- Chart databases must follow the naming convention
   `youtube_charts_YYYY-WW.db` (ISO week identifier).
 
 Notes
 -----
+- **Chart schema evolution**: current downloader databases expose one
+  `chart_data` table. The multi-country phase writes one
+  `chart_data_<country>` table per country chart (`chart_data_global`,
+  `chart_data_us`, `chart_data_in`, `chart_data_kr`, `chart_data_gb`,
+  `chart_data_mx`, ...). Every table keeps the same columns, so extraction
+  must iterate all of them instead of assuming a single table name. The
+  legacy `chart_data` name remains supported so old archives keep working.
+- **Table discovery is prefix-based**: a table is considered a chart table
+  when it is exactly `chart_data` or starts with `chart_data_`. This keeps
+  auxiliary or future tables out of the artist extraction.
 - **Error handling philosophy**: `create_database()` **raises** on error
   because a missing schema is a hard failure that must abort the pipeline.
   All other functions **log and return a safe default** (`(False, None,
-  None)`, `0`, `None`, `set()`) so a single bad record or missing file
-  does not crash the whole run.
+  None)`, `0`, `None`, `{}`, `set()`) so a single bad record or missing
+  file does not crash the whole run.
 - **Idempotency**: `create_database()` can be called repeatedly. On an
   existing table, it inspects `PRAGMA table_info(artist)` and adds the
   `macro_genre` column only if missing (schema migration for databases
@@ -64,31 +58,28 @@ Notes
   preserved; only missing or `"Unknown"` values are filled. This is what
   makes re-runs safe: previously resolved metadata is never lost to a
   later failure.
-- **Column-name tolerance**: chart databases are produced by the scraper
-  and may carry the artist column under different names depending on the
-  source (`"Artist Names"`, `"Artist"`, `"Artists"`, `"artist"`,
-  `"Artista"`). `get_artists_from_chart_db()` probes all of them before
-  giving up. Column names containing spaces are quoted to avoid SQL syntax
-  errors.
+- **Column-name tolerance**: chart tables may carry the artist column under
+  different names depending on the scraper version (`"Artist Names"`,
+  `"Artist"`, `"Artists"`, `"artist"`, `"Artista"`). Column detection probes
+  all of them before giving up on a table. Identifiers are always quoted,
+  so names containing spaces are safe.
 - **SQL injection posture**: all user-supplied values are passed as
-  parameters (`?` placeholders). The only f-string interpolations are for
-  trusted identifiers (the `safe_column` derived from `PRAGMA table_info`,
-  and the `set_clauses` composed of fixed strings). No raw artist, country,
-  or genre string is ever interpolated into SQL.
+  parameters (`?` placeholders). The only f-string interpolations are
+  trusted identifiers read from `sqlite_master`/`PRAGMA table_info` and
+  wrapped by `_quote_identifier()`; no raw artist, country, or genre string
+  is ever interpolated into SQL.
 - **Filename parsing**: `get_latest_chart_database()` extracts `(year,
-  week)` from `youtube_charts_YYYY-WW.db` for deterministic sorting. If a
-  file does not match the pattern, it falls back to `(0, mtime)` so it
-  sorts **before** any properly named file — malformed names never shadow
-  valid ones.
+  week)` from `youtube_charts_YYYY-WW.db` for deterministic sorting. Files
+  whose name does not match the pattern fall back to `(0, mtime)`, which
+  sorts **before** any valid file, so malformed names never shadow valid
+  ones.
 - **Connection lifecycle**: every function opens and closes its own
   connection. No connection is kept as a module-level singleton, which
-  avoids cross-thread `sqlite3` issues and stale-lock errors. The small
-  overhead of reconnecting per operation is acceptable given the
-  pipeline's call volume.
+  avoids cross-thread `sqlite3` issues and stale-lock errors.
 - **Logger conventions**: success paths log at `info` with emoji prefixes
-  (`✅`, `➕`, `🔄`, `📊`, `📁`) consistent with the scraper's output
-  style; recoverable errors log at `debug` to avoid noise when a lookup
-  simply misses; unrecoverable errors log at `error` with `❌`.
+  (`✅`, `➕`, `🔄`, `📊`, `📁`) consistent with the scraper's output style;
+  recoverable errors log at `debug` to avoid noise; unrecoverable errors log
+  at `error` with `❌`.
 
 Author: Alfonso Droguett
 Repository: https://github.com/adroguetth/youtube-music-charts-intelligence
@@ -98,7 +89,7 @@ Email: adroguett.consultor@gmail.com
 import re
 import sqlite3
 from pathlib import Path
-from typing import Optional, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from ..config import ARTIST_DB_PATH, CHARTS_DB_DIR, logger
 from .artist_parser import split_artists
@@ -112,7 +103,10 @@ _CHART_DB_FILENAME_PATTERN = re.compile(
 )
 
 _ARTIST_TABLE_NAME = "artist"
-_CHART_TABLE_NAME = "chart_data"
+
+# Legacy single-table name and the prefix used by the multi-country phase.
+_LEGACY_CHART_TABLE_NAME = "chart_data"
+_CHART_TABLE_PREFIX = "chart_data_"
 
 _ARTIST_COLUMN_CANDIDATES = [
     "Artist Names",
@@ -123,6 +117,90 @@ _ARTIST_COLUMN_CANDIDATES = [
 ]
 
 _PLACEHOLDER_UNKNOWN = "Unknown"
+
+
+# ============================================================================
+# IDENTIFIER AND TABLE HELPERS
+# ============================================================================
+def _quote_identifier(identifier: str) -> str:
+    """
+    Quote a SQLite identifier for safe interpolation into SQL.
+
+    Parameters
+    ----------
+    identifier : str
+        Table or column name read from `sqlite_master` or `PRAGMA`.
+
+    Returns
+    -------
+    str
+        The identifier wrapped in double quotes, with embedded double quotes
+        escaped by doubling, as required by SQLite.
+
+    Notes
+    -----
+    Identifiers are trusted (they come from SQLite metadata), but quoting is
+    applied unconditionally to support names with spaces and reserved words
+    without branching at every call site.
+    """
+    return '"' + identifier.replace('"', '""') + '"'
+
+
+def _is_chart_table(table_name: str) -> bool:
+    """
+    Return True when a table name belongs to the chart-data family.
+
+    Parameters
+    ----------
+    table_name : str
+        Physical table name read from `sqlite_master`.
+
+    Returns
+    -------
+    bool
+        True for the legacy `chart_data` table and for any
+        `chart_data_<country>` table; False otherwise.
+
+    Notes
+    -----
+    The prefix check is exact (`chart_data_`), so tables like
+    `chart_data_backup` are treated as chart tables too. That is intentional:
+    backup tables produced by the scraper carry the same schema and their
+    artists are safe to enrich.
+    """
+    return (
+        table_name == _LEGACY_CHART_TABLE_NAME
+        or table_name.startswith(_CHART_TABLE_PREFIX)
+    )
+
+
+def _chart_table_sort_key(table_name: str) -> Tuple[int, str]:
+    """
+    Build a deterministic processing order for chart tables.
+
+    Parameters
+    ----------
+    table_name : str
+        Chart table name.
+
+    Returns
+    -------
+    tuple
+        `(rank, table_name)` where `chart_data_global` sorts first, the
+        legacy `chart_data` table second, and every country table afterwards
+        in alphabetical order.
+
+    Notes
+    -----
+    Global charts are processed first because they carry the broadest artist
+    base; resolving them early maximizes in-run deduplication for the
+    country-specific tables.
+    """
+    if table_name == "chart_data_global":
+        return (0, table_name)
+    if table_name == _LEGACY_CHART_TABLE_NAME:
+        return (1, table_name)
+    return (2, table_name)
 
 
 # ============================================================================
@@ -477,14 +555,107 @@ def get_latest_chart_database() -> Optional[Path]:
 
 
 # ============================================================================
+# CHART DATABASE — TABLE DISCOVERY
+# ============================================================================
+def get_chart_tables(db_path: Path) -> List[str]:
+    """
+    List every chart table present in a weekly chart database.
+
+    Parameters
+    ----------
+    db_path : Path
+        Path to the chart SQLite database.
+
+    Returns
+    -------
+    list of str
+        Chart table names ordered by `_chart_table_sort_key()` (global
+        first, legacy second, country tables alphabetically). Empty list on
+        any error or when no chart table is found.
+
+    Notes
+    -----
+    - Supports both schemas: the legacy single `chart_data` table and the
+      multi-country `chart_data_<country>` family. No assumption is made
+      about which country codes exist.
+    - The query reads `sqlite_master` only; it never trusts a hardcoded
+      table list, so adding charts in the downloader requires no changes
+      here.
+    """
+    if not db_path.exists():
+        logger.error(f"❌ File not found: {db_path}")
+        return []
+
+    try:
+        conn = sqlite3.connect(str(db_path))
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )
+            table_names = [row[0] for row in cursor.fetchall()]
+        finally:
+            conn.close()
+    except Exception as e:
+        logger.error(f"❌ Error listing chart tables: {e}")
+        return []
+
+    tables = sorted(
+        (name for name in table_names if _is_chart_table(name)),
+        key=_chart_table_sort_key,
+    )
+
+    if not tables:
+        logger.error(
+            "❌ No chart tables found "
+            "(expected 'chart_data' or 'chart_data_<country>')"
+        )
+
+    return tables
+
+
+# ============================================================================
 # CHART DATABASE — ARTIST EXTRACTION
 # ============================================================================
-def get_artists_from_chart_db(db_path: Path) -> Set[str]:
+def _detect_artist_column(
+    cursor: sqlite3.Cursor, table_name: str
+) -> Optional[str]:
     """
-    Extract all unique artist names from a YouTube chart database.
+    Detect the artist column of a chart table.
 
-    Reads the `chart_data` table, detects the artist column, and splits
-    collaborator strings (via `split_artists`) before deduplicating.
+    Parameters
+    ----------
+    cursor : sqlite3.Cursor
+        Open cursor on the chart database.
+    table_name : str
+        Physical table name.
+
+    Returns
+    -------
+    str or None
+        The first artist-column candidate present in the table, or None when
+        none of the known names match.
+
+    Notes
+    -----
+    - The candidate order reflects the scraper's historical column names,
+      with the current `"Artist Names"` first.
+    - `PRAGMA table_info` returns the physical names; no normalization is
+      applied because the query needs the exact identifier.
+    """
+    cursor.execute(f"PRAGMA table_info({_quote_identifier(table_name)})")
+    columns = [row[1] for row in cursor.fetchall()]
+
+    for candidate in _ARTIST_COLUMN_CANDIDATES:
+        if candidate in columns:
+            return candidate
+
+    return None
+
+
+def get_artists_by_chart_table(db_path: Path) -> Dict[str, Set[str]]:
+    """
+    Extract unique artist names from every chart table in a database.
 
     Parameters
     ----------
@@ -494,71 +665,115 @@ def get_artists_from_chart_db(db_path: Path) -> Set[str]:
 
     Returns
     -------
-    set of str
-        Unique artist names found in the chart. Empty set on any error or
-        when no artist column can be identified.
+    dict of str -> set of str
+        Mapping `table_name -> unique artist names`. Tables without a
+        recognizable artist column are logged and omitted. Returns an empty
+        dict on any fatal error.
 
     Notes
     -----
-    - The artist column may appear under different names depending on the
-      scraper version: `"Artist Names"`, `"Artist"`, `"Artists"`,
-      `"artist"`, `"Artista"`. The first match in that priority order is
-      used.
-    - Column names containing spaces are quoted (`"Artist Names"`) to
-      avoid SQL syntax errors.
-    - Each row's value is passed through `split_artists()` so
-      collaborations (`"A feat. B"`) contribute both artists to the set.
-    - On error, the connection is closed if it was opened, and an empty
-      set is returned to keep the pipeline resilient.
+    - A single connection is shared across all tables in the file; each
+      table is queried independently.
+    - Each row value is passed through `split_artists()` so collaborations
+      (`"A feat. B"`) contribute both artists.
+    - Per-table failures are isolated: a malformed table is skipped and the
+      remaining tables are still processed.
+    - The returned dict preserves the deterministic order produced by
+      `get_chart_tables()`, which `__main__` relies on for logging and
+      processing precedence.
     """
     if not db_path.exists():
         logger.error(f"❌ File not found: {db_path}")
-        return set()
+        return {}
 
-    artists: Set[str] = set()
+    tables = get_chart_tables(db_path)
+    if not tables:
+        return {}
+
+    artists_by_table: Dict[str, Set[str]] = {}
 
     try:
         conn = sqlite3.connect(str(db_path))
+    except Exception as e:
+        logger.error(f"❌ Error opening database: {e}")
+        return {}
+
+    try:
         cursor = conn.cursor()
 
-        cursor.execute(f"PRAGMA table_info({_CHART_TABLE_NAME})")
-        columns = [col[1] for col in cursor.fetchall()]
+        for table_name in tables:
+            try:
+                artist_column = _detect_artist_column(cursor, table_name)
+                if not artist_column:
+                    logger.error(
+                        f"❌ No artist column found in '{table_name}'"
+                    )
+                    continue
 
-        # --- Detect artist column among known candidates ---
-        artist_column = None
-        for col in _ARTIST_COLUMN_CANDIDATES:
-            if col in columns:
-                artist_column = col
-                break
+                safe_table = _quote_identifier(table_name)
+                safe_column = _quote_identifier(artist_column)
 
-        if not artist_column:
-            logger.error("❌ No artist column found in chart_data")
-            conn.close()
-            return set()
+                cursor.execute(
+                    f"SELECT {safe_column} FROM {safe_table} "
+                    f"WHERE {safe_column} IS NOT NULL"
+                )
+                rows = cursor.fetchall()
 
-        # --- Quote column name if it contains spaces ---
-        safe_column = (
-            f'"{artist_column}"' if " " in artist_column else artist_column
-        )
+                table_artists: Set[str] = set()
+                for row in rows:
+                    if row[0]:
+                        table_artists.update(split_artists(str(row[0])))
 
-        cursor.execute(
-            f"SELECT {safe_column} FROM {_CHART_TABLE_NAME} "
-            f"WHERE {safe_column} IS NOT NULL"
-        )
-        rows = cursor.fetchall()
+                artists_by_table[table_name] = table_artists
+                logger.info(
+                    f"📊 {table_name}: {len(table_artists)} unique artists"
+                )
 
-        for row in rows:
-            if row[0]:
-                artists.update(split_artists(str(row[0])))
+            except Exception as e:
+                logger.error(
+                    f"❌ Error reading table '{table_name}': {e}"
+                )
 
+    finally:
         conn.close()
-        logger.info(
-            f"📊 {len(artists)} unique artists in the chart database"
-        )
-        return artists
 
-    except Exception as e:
-        logger.error(f"❌ Error reading database: {e}")
-        if "conn" in locals():
-            conn.close()
-        return set()
+    return artists_by_table
+
+
+def get_artists_from_chart_db(db_path: Path) -> Set[str]:
+    """
+    Extract all unique artist names from a YouTube chart database.
+
+    Backward-compatible union of `get_artists_by_chart_table()` across every
+    chart table in the file.
+
+    Parameters
+    ----------
+    db_path : Path
+        Path to the chart SQLite database.
+
+    Returns
+    -------
+    set of str
+        Unique artist names found in any chart table. Empty set on any
+        error or when no artist column can be identified.
+
+    Notes
+    -----
+    - Prefer `get_artists_by_chart_table()` in the orchestrator: it preserves
+      per-table boundaries, which the new multi-country phase needs for
+      progress reporting and in-run deduplication.
+    - This function exists so external callers and older scripts that only
+      need the flat set keep working without changes.
+    """
+    artists_by_table = get_artists_by_chart_table(db_path)
+
+    artists: Set[str] = set()
+    for table_artists in artists_by_table.values():
+        artists.update(table_artists)
+
+    logger.info(
+        f"📊 {len(artists)} unique artists across "
+        f"{len(artists_by_table)} chart table(s)"
+    )
+    return artists
