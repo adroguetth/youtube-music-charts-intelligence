@@ -1,0 +1,123 @@
+"""
+Alternative
+============================================================================
+Western umbrella macro for alternative rock/pop, indie, and derived scenes (grunge, britpop, shoegaze, emo, noise, post-hardcore, etc.).
+
+Metadata
+--------
+MACRO       : "Alternative"
+LEVEL       : "global"
+REGION      : "Global"
+COUNTRY     : None
+DIASPORA    : ["Global"]
+LANGUAGE    : ["English", "Spanish", "Portuguese", "French"]
+ERA         : "1980s–present"
+
+Features
+--------
+- Maps aliases and spelling variants of "Alternative" to the canonical (`Alternative`, canonical genre, original variant) tuple.
+- Covers scene-specific subgenres, regional spellings, and diaspora usage where applicable.
+- Normalizes English, Spanish, and source-language labels when present.
+
+Dependencies
+------------
+- Internal: none (leaf data module).
+- External: none (pure Python).
+- Downstream: `genres/__init__.py` (merge), `genre_detector` (via
+  `GENRE_MAPPINGS`).
+
+Requirements
+------------
+- None.
+
+Notes
+-----
+- **Classification**: global (supranational) because the category applies across regions and is not tied to a single country.
+- **Taxonomy**: the macro string must match `MACRO_GENRES` exactly; spacing, hyphens, and diacritics are significant.
+- **Merge**: mappings are merged into `genres.GENRE_MAPPINGS` at package import time and consumed by `genre_detector.detect_genre()`.
+
+Author: Alfonso Droguett
+Repository: https://github.com/adroguetth/youtube-music-charts-intelligence
+Email: adroguett.consultor@gmail.com
+"""
+
+from typing import Dict, Tuple
+
+
+# =============================================================================
+# ALTERNATIVE — CANONICAL MAPPING TABLE
+# =============================================================================
+# Keys are normalized source labels; values are the canonical
+# (macro_genre, canonical_genre, original_variant) tuples consumed by `detect_genre()`.
+
+GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
+    ###############################################################################
+    # Alternative Rock/Indie Rock
+    ###############################################################################
+
+    ## Alternative general
+    'alternative': ('Alternative', 'Alt Rock', 'alternative'),
+    'alternativo': ('Alternative', 'Alt Rock', 'alternativo'),
+    'rock alternativo': ('Alternative', 'Alt Rock', 'rock alternativo'),
+    'alternative rock': ('Alternative', 'Alt Rock', 'alternative rock'),
+    'alt rock': ('Alternative', 'Alt Rock', 'alt rock'),
+    'alt-rock': ('Alternative', 'Alt Rock', 'alt-rock'),
+    'alt pop': ('Alternative', 'Alt Pop', 'alt pop'),
+    'alt-pop': ('Alternative', 'Alt Pop', 'alt-pop'),
+    'alternative pop': ('Alternative', 'Alt Pop', 'alternative pop'),
+    'pop alternativo': ('Alternative', 'Alt Pop', 'pop alternativo'),
+
+    ## Indie rock
+    'indie': ('Alternative', 'Indie Rock', 'indie'),
+    'indie rock': ('Alternative', 'Indie Rock', 'indie rock'),
+    'indie-rock': ('Alternative', 'Indie Rock', 'indie-rock'),
+    'indie folk': ('Alternative', 'Indie Folk', 'indie folk'),
+
+    ## Britpop
+    'britpop': ('Alternative', 'Britpop', 'britpop'),
+    'brit pop': ('Alternative', 'Britpop', 'brit pop'),
+    'brit-pop': ('Alternative', 'Britpop', 'brit-pop'),
+
+    ## Grunge
+    'grunge': ('Alternative', 'Grunge', 'grunge'),
+    'post-grunge': ('Alternative', 'Grunge', 'post-grunge'),
+    'post grunge': ('Alternative', 'Grunge', 'post grunge'),
+
+    ## Emo
+    'emo': ('Alternative', 'Emo', 'emo'),
+    'emo-pop': ('Alternative', 'Emo', 'emo-pop'),
+    'emo pop': ('Alternative', 'Emo', 'emo pop'),
+    'emopop': ('Alternative', 'Emo', 'emopop'),
+
+    ## Shoegaze
+    'shoegaze': ('Alternative', 'Shoegaze', 'shoegaze'),
+    'shoegazing': ('Alternative', 'Shoegaze', 'shoegazing'),
+    'uk shoegaze': ('Alternative', 'Shoegaze', 'uk shoegaze'),
+
+    ## Noise pop
+    'noise pop': ('Alternative', 'Noise Pop', 'noise pop'),
+    'noise-pop': ('Alternative', 'Noise Pop', 'noise-pop'),
+    'noisepop': ('Alternative', 'Noise Pop', 'noisepop'),
+
+    ## Lo-fi
+    'lo-fi': ('Alternative', 'Lo-Fi', 'lo-fi'),
+    'lofi': ('Alternative', 'Lo-Fi', 'lofi'),
+    'low fidelity': ('Alternative', 'Lo-Fi', 'low fidelity'),
+
+    ## Post-hardcore
+    'post-hardcore': ('Alternative', 'Post-Hardcore', 'post-hardcore'),
+    'post hardcore': ('Alternative', 'Post-Hardcore', 'post hardcore'),
+    'posthardcore': ('Alternative', 'Post-Hardcore', 'posthardcore'),
+
+    ## Slowcore / Sadcore
+    'slowcore': ('Alternative', 'Slowcore / Sadcore', 'slowcore'),
+    'slow core': ('Alternative', 'Slowcore / Sadcore', 'slow core'),
+    'sadcore': ('Alternative', 'Slowcore / Sadcore', 'sadcore'),
+    'sad core': ('Alternative', 'Slowcore / Sadcore', 'sad core'),
+
+    ## College rock / Madchester / UK post-punk revival
+    'madchester': ('Alternative', 'Madchester', 'madchester'),
+    'baggy': ('Alternative', 'Baggy', 'baggy'),
+    'c86': ('Alternative', 'C86', 'c86'),
+    'uk post-punk revival': ('Alternative', 'Uk Post-Punk Revival', 'uk post-punk revival'),
+}
