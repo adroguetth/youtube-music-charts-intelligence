@@ -34,12 +34,10 @@ Features
 - Global `_CACHE` keyed by source × datatype
   (`musicbrainz_country`, `wikidata_genre`, `wikipedia_country`, …),
   shared across all API clients.
-- Module-level `requests.Session` singletons per source
-  (`wikipedia`, `wikidata`, `musicbrainz`), exposed via
-  `get_http_sessions()`.
-- Environment variable names for the OpenAI fallback
-  (`OPENAI_API_KEY_ENV`, `OPENAI_MODEL_ID_ENV`) so clients do not embed
-  secret names as magic strings.
+- Module-level `requests.Session` singletons per source (`wikipedia`,
+  `wikidata`, `musicbrainz`), exposed via `get_http_sessions()`.
+- OpenAI env var names (`OPENAI_API_KEY_ENV`, `OPENAI_MODEL_ID_ENV`) and a
+  public `DEFAULT_OPENAI_MODEL_ID` used when the override is absent.
 
 Dependencies
 ------------
@@ -207,12 +205,14 @@ logger = setup_logging()
 # ============================================================================
 # AI PROVIDER CREDENTIALS
 # ============================================================================
-# Environment variable names used by the AI fallback clients. Keeping the
-# names here avoids magic strings in the clients and documents which secrets
-# the workflow must inject. Values are resolved at call time so a single
-# process can run with or without each provider configured.
+# Environment variable names used by the AI fallback clients. Values are
+# resolved at call time so one process can run with or without each provider.
 OPENAI_API_KEY_ENV = "OPENAI_API_KEY"
 OPENAI_MODEL_ID_ENV = "OPENAI_MODEL_ID"
+
+# Public default; the model ID is not a secret. `OPENAI_MODEL_ID` is an
+# optional override and the only required secret is `OPENAI_API_KEY`.
+DEFAULT_OPENAI_MODEL_ID = "gpt-6-luna"
 
 
 # ============================================================================
