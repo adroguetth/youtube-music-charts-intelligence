@@ -7,20 +7,22 @@ sources and the Groq GPT-OSS fallback return no result. Provides country of
 origin and primary musical genre for a given artist name.
 
 This module is the second AI fallback in the metadata detection pipeline:
-GPT-OSS via Groq -> GPT-6 Luna via OpenAI -> DeepSeek -> Muse Spark. It
-includes lazy client initialization, in-memory caching, rate limiting, JSON
-response formatting, and graceful degradation.
+GPT-OSS via Groq -> GPT-6 Luna via OpenAI -> Muse Spark (DeepSeek is
+retained as a module but temporarily disabled). It includes lazy client
+initialization, in-memory caching, rate limiting, JSON response formatting,
+and graceful degradation.
 
 Features
 --------
 - Lazy initialization of the OpenAI client (only when first needed).
 - In-memory cache keyed by artist name to avoid redundant API calls.
 - JSON response format enforced through `response_format`.
-- Configurable account model ID via `OPENAI_MODEL_ID`.
+- Fixed public model ID (`gpt-6-luna`) in code; the model name is not a
+  secret.
 - Automatic country validation and normalization.
 - Automatic canonical-genre normalization via the local genre detector.
-- Graceful degradation when the API key or model ID is missing, or when the
-  call fails, times out or returns invalid JSON.
+- Graceful degradation when the API key is missing, or when the call fails,
+  times out or returns invalid JSON.
 
 Dependencies
 ------------
@@ -34,10 +36,9 @@ Requirements
 - Python 3.7+
 - `openai` SDK installed.
 - Environment variables:
-  - `OPENAI_API_KEY` with a valid API key.
-  - `OPENAI_MODEL_ID` with a model ID enabled for the account. The value is
-    intentionally not hardcoded because available model IDs depend on the
-    account and region.
+  - `OPENAI_API_KEY` with a valid API key (the only secret).
+  - The model ID is public and fixed in code as `OPENAI_MODEL_ID =
+    "gpt-6-luna"`; it is not an environment variable or a secret.
 
 Notes
 -----
@@ -63,7 +64,7 @@ from openai import OpenAI
 
 from ..config import (
     OPENAI_API_KEY_ENV,
-    OPENAI_MODEL_ID_ENV,
+    OPENAI_MODEL_ID,
     logger,
 )
 from ..utils.country_utils import validate_and_normalize_country
@@ -73,9 +74,28 @@ from ..utils.country_utils import validate_and_normalize_country
 # ============================================================================
 _OPENAI_CLIENT = None
 _OPENAI_CACHE = {}  # Cache: {artist: (country, genre, source)}
+_OPENAI_CONFIG_WARNED = False
 
 _RATE_LIMIT_SECONDS = 0.3
-_DEFAULT_MODEL_ID = ""
+
+
+def _warn_unconfigured(reason: str) -> None:
+    """
+    Report a missing OpenAI configuration once per process.
+
+    The genre and country cascades call this provider for every artist that
+    reaches the AI layer. Logging the same reason on each call would bury
+    the message, so the first occurrence is a visible warning and later
+    occurrences stay at debug level.
+    """
+    global _OPENAI_CONFIG_WARNED
+
+    message = f"⚠️ GPT-6-Luna disabled: {reason}"
+    if _OPENAI_CONFIG_WARNED:
+        logger.debug(message)
+    else:
+        logger.warning(message)
+        _OPENAI_CONFIG_WARNED = True
 
 
 # ============================================================================
@@ -91,14 +111,14 @@ def _get_openai_client() -> Optional[OpenAI]:
     global _OPENAI_CLIENT
 
     if _OPENAI_CLIENT is None:
-        api_key = os.getenv(OPENAI_API_KEY_ENV)
+        api_key = (os.getenv(OPENAI_API_KEY_ENV) or "").strip()
         if not api_key:
             logger.debug("OpenAI API key not set")
             return None
         try:
             _OPENAI_CLIENT = OpenAI(api_key=api_key)
         except Exception as e:
-            logger.debug(f"Failed to initialize OpenAI client: {e}")
+            _warn_unconfigured(f"OpenAI client initialization failed: {e}")
             return None
 
     return _OPENAI_CLIENT
@@ -106,13 +126,12 @@ def _get_openai_client() -> Optional[OpenAI]:
 
 def _get_model_id() -> str:
     """
-    Return the configured OpenAI model ID for the account.
+    Return the GPT-6 Luna model ID.
 
-    Reads `OPENAI_MODEL_ID` at call time so the value can be supplied by the
-    workflow environment without changing code. An empty string means the
-    provider is not configured and the cascade should skip it.
+    The model name is public, so it is defined in `config.py` and is not a
+    secret. Only `OPENAI_API_KEY` is secret.
     """
-    return os.getenv(OPENAI_MODEL_ID_ENV, _DEFAULT_MODEL_ID).strip()
+    return OPENAI_MODEL_ID
 
 
 # ============================================================================
@@ -183,9 +202,10 @@ def search_openai_luna_fallback(
 
     Notes
     -----
-    - Returns `(None, None, "OpenAI not configured")` when the API key or
-      model ID is missing, so the cascade silently moves to the next
-      provider.
+    - Returns `(None, None, "OpenAI not configured")` when the API key is
+      missing, logging a one-time warning so the skipped provider is visible
+      in the run log while the cascade moves on. The model ID is fixed in
+      code (`gpt-6-luna`), so it never blocks the provider.
     - API errors, timeouts and invalid JSON are caught and logged; the
       cascade continues.
     - The genre is normalized to a canonical genre with `detect_genre`
@@ -196,13 +216,15 @@ def search_openai_luna_fallback(
 
     client = _get_openai_client()
     if not client:
+        if not (os.getenv(OPENAI_API_KEY_ENV) or "").strip():
+            _warn_unconfigured(f"{OPENAI_API_KEY_ENV} is not set")
         return None, None, "OpenAI not configured"
 
     model_id = _get_model_id()
-    if not model_id:
-        logger.debug("OpenAI model ID not set (OPENAI_MODEL_ID)")
-        return None, None, "OpenAI not configured"
 
+    logger.info(
+        f"  🤖 GPT-6-Luna request for {artist} (model: {model_id})..."
+    )
     time.sleep(_RATE_LIMIT_SECONDS)
 
     prompt = _build_prompt(artist, context_country)
@@ -224,7 +246,7 @@ def search_openai_luna_fallback(
         )
 
         content = response.choices[0].message.content.strip()
-        logger.info(f"  🤖 GPT-6 Luna raw response for {artist}: {content}")
+        logger.info(f"  🤖 GPT-6-Luna raw response for {artist}: {content}")
 
         data = json.loads(content)
         country_raw = data.get("pais") or data.get("country")
@@ -248,9 +270,9 @@ def search_openai_luna_fallback(
         return result
 
     except json.JSONDecodeError as e:
-        logger.error(f"  ❌ GPT-6 Luna JSON parse error for {artist}: {e}")
+        logger.error(f"  ❌ GPT-6-Luna JSON parse error for {artist}: {e}")
     except Exception as e:
-        logger.error(f"  ❌ GPT-6 Luna API error for {artist}: {e}")
+        logger.error(f"  ❌ GPT-6-Luna API error for {artist}: {e}")
 
     result = (None, None, "OpenAI failed")
     _OPENAI_CACHE[artist] = result
