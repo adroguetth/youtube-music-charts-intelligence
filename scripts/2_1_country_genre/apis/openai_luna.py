@@ -2,15 +2,14 @@
 GPT-6 Luna API Client (via OpenAI) - Fallback Country and Genre Detection
 ============================================================================
 Fallback detection module for musical artist metadata. Uses the official
-OpenAI SDK to query a configurable GPT-6 Luna model when the structured
-sources and the Groq GPT-OSS fallback return no result. Provides country of
-origin and primary musical genre for a given artist name.
+OpenAI SDK to query the GPT-6 Luna model when the structured sources and
+the Groq GPT-OSS fallback return no result. Provides country of origin and
+primary musical genre for a given artist name.
 
 This module is the second AI fallback in the metadata detection pipeline:
-GPT-OSS via Groq -> GPT-6 Luna via OpenAI -> Muse Spark (DeepSeek is
-retained as a module but temporarily disabled). It includes lazy client
-initialization, in-memory caching, rate limiting, JSON response formatting,
-and graceful degradation.
+GPT-OSS via Groq -> GPT-6 Luna via OpenAI -> DeepSeek -> Muse Spark. It
+includes lazy client initialization, in-memory caching, rate limiting, JSON
+response formatting, and graceful degradation.
 
 Features
 --------
