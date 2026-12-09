@@ -57,11 +57,15 @@ jobs:
       env:
         DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        OPENAI_MODEL_ID: ${{ secrets.OPENAI_MODEL_ID }}
         META_API_KEY: ${{ secrets.META_API_KEY }}
       run: |
         echo "🔍 Checking AI API Keys..."
         if [ -z "$DEEPSEEK_API_KEY" ]; then echo "::warning::DEEPSEEK_API_KEY is not set - DeepSeek fallback will be disabled"; else echo "✅ DEEPSEEK_API_KEY is set"; fi
-        if [ -z "$GROQ_API_KEY" ]; then echo "::warning::GROQ_API_KEY is not set - GPT-OSS and Qwen fallbacks will be disabled"; else echo "✅ GROQ_API_KEY is set (GPT-OSS + Qwen)"; fi
+        if [ -z "$GROQ_API_KEY" ]; then echo "::warning::GROQ_API_KEY is not set - GPT-OSS fallback will be disabled"; else echo "✅ GROQ_API_KEY is set (GPT-OSS)"; fi
+        if [ -z "$OPENAI_API_KEY" ]; then echo "::warning::OPENAI_API_KEY is not set - GPT-6 Luna fallback will be disabled"; else echo "✅ OPENAI_API_KEY is set"; fi
+        if [ -z "$OPENAI_MODEL_ID" ]; then echo "::warning::OPENAI_MODEL_ID is not set - GPT-6 Luna fallback will be disabled"; else echo "✅ OPENAI_MODEL_ID is set"; fi
         if [ -z "$META_API_KEY" ]; then echo "::warning::META_API_KEY is not set - Muse Spark fallback will be disabled"; else echo "✅ META_API_KEY is set"; fi
 
     - name: 🚀 Build artist database (modular)
@@ -72,6 +76,8 @@ jobs:
         GITHUB_ACTIONS: true
         DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        OPENAI_MODEL_ID: ${{ secrets.OPENAI_MODEL_ID }}
         META_API_KEY: ${{ secrets.META_API_KEY }}
         META_REASONING_EFFORT: high
 
@@ -141,7 +147,7 @@ jobs:
         echo "📅 Date: $(date)"
         echo "📌 Trigger: ${{ github.event_name }}"
         echo "🔗 Commit: ${{ github.sha }}"
-        echo "🧠 AI Cascade: DeepSeek -> GPT-OSS -> Qwen -> Muse Spark (high)"
+        echo "🧠 AI Cascade: GPT-OSS -> GPT-6 Luna -> DeepSeek -> Muse Spark (high)"
         echo ""
 
         if [ "${{ job.status }}" != "success" ]; then
@@ -156,7 +162,7 @@ jobs:
 
           if command -v sqlite3 &> /dev/null; then
             ARTIST_COUNT=$(sqlite3 "$DB_FILE" "SELECT COUNT(*) FROM artist;" 2>/dev/null || echo "N/A")
-            UNKNOWN_COUNT=$(sqlite3 "$DB_FILE" "SELECT COUNT(*) FROM artist WHERE country = 'Unknown' OR macro_genre IS NULL OR macro_genre = 'Unknown';" 2>/dev/null || echo "N/A")
+            UNKNOWN_COUNT=$(sqlite3 "$DB_FILE" "SELECT COUNT(*) FROM artist WHERE country = 'Unknown' OR macro_genre IS NULL OR macro_genre = 'Unknown' OR genre IS NULL OR genre = 'Unknown';" 2>/dev/null || echo "N/A")
             echo "👤 Artists processed: ${ARTIST_COUNT}"
             echo "❓ Artists with missing info: ${UNKNOWN_COUNT}"
           fi
