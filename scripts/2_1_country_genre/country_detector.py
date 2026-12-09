@@ -203,7 +203,7 @@ def search_country(artist: str) -> Tuple[Optional[str], str]:
         return gpt_oss_country, "GPT-OSS API"
 
     # --- 6. GPT-6 Luna fallback (via OpenAI) ---
-    logger.debug(f"  🔍 Using GPT-6 Luna fallback for country: {artist}")
+    logger.debug(f"  🔍 Using GPT-6-Luna fallback for country: {artist}")
     openai_country, _, _ = search_openai_luna_fallback(artist)
     if openai_country:
         return openai_country, "OpenAI GPT-6 Luna API"
