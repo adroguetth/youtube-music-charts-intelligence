@@ -36,8 +36,8 @@ Features
   shared across all API clients.
 - Module-level `requests.Session` singletons per source (`wikipedia`,
   `wikidata`, `musicbrainz`), exposed via `get_http_sessions()`.
-- OpenAI env var names (`OPENAI_API_KEY_ENV`, `OPENAI_MODEL_ID_ENV`) and a
-  public `DEFAULT_OPENAI_MODEL_ID` used when the override is absent.
+- OpenAI env var name (`OPENAI_API_KEY_ENV`) and the public
+  `OPENAI_MODEL_ID = "gpt-6-luna"` (the model name is not a secret).
 
 Dependencies
 ------------
@@ -205,14 +205,12 @@ logger = setup_logging()
 # ============================================================================
 # AI PROVIDER CREDENTIALS
 # ============================================================================
-# Environment variable names used by the AI fallback clients. Values are
-# resolved at call time so one process can run with or without each provider.
+# Environment variable name used by the OpenAI fallback client.
 OPENAI_API_KEY_ENV = "OPENAI_API_KEY"
-OPENAI_MODEL_ID_ENV = "OPENAI_MODEL_ID"
 
-# Public default; the model ID is not a secret. `OPENAI_MODEL_ID` is an
-# optional override and the only required secret is `OPENAI_API_KEY`.
-DEFAULT_OPENAI_MODEL_ID = "gpt-6-luna"
+# Public GPT-6 Luna model ID. The model name is not a secret, so it lives in
+# code; only the API key is a secret.
+OPENAI_MODEL_ID = "gpt-6-luna"
 
 
 # ============================================================================
