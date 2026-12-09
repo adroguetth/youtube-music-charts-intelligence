@@ -242,6 +242,9 @@ def search_openai_luna_fallback(
             ],
             response_format={"type": "json_object"},
             temperature=0.1,
+            # GPT-6 Luna rejects a custom temperature while reasoning is
+            # active. Disable reasoning so the deterministic 0.1 value works.
+            reasoning_effort="none",
         )
 
         content = response.choices[0].message.content.strip()
