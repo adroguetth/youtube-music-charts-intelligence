@@ -5,7 +5,7 @@ Orchestration module for resolving an artist's country of origin. Implements
 the layered fallback cascade that drives the country half of the metadata
 enrichment pipeline: structured sources first (MusicBrainz → Wikidata →
 Wikipedia), then AI fallbacks in increasing cost order (GPT-OSS → GPT-6 Luna →
-DeepSeek → Muse Spark).
+DeepSeek → Gemma 4 → Muse Spark).
 
 The module itself contains no per-source logic — that lives in the
 `apis.*` clients. Its only responsibility is **ordering, iteration over
@@ -23,7 +23,7 @@ Features
   - Wikipedia other languages: 2 variations per language.
 - Script-aware Wikipedia fallback: the detected script's language edition
   is tried first, followed by a fixed priority list of common editions.
-- Layered AI fallback (GPT-OSS → GPT-6 Luna → DeepSeek → Muse Spark)
+- Layered AI fallback (GPT-OSS → GPT-6 Luna → DeepSeek → Gemma 4 → Muse Spark)
   invoked only when all structured sources miss.
 - Explicit rate limiting between source families (`time.sleep`) and per
   language iteration for Wikipedia.
@@ -36,7 +36,7 @@ Dependencies
 - Internal: `.config` (logger), `.utils.text_utils`
   (generate_all_variations, detect_script_from_name), `.apis.musicbrainz`,
   `.apis.wikidata`, `.apis.wikipedia`, `.apis.gpt_oss`,
-  `.apis.openai_luna`, `.apis.deepseek`, `.apis.muse`.
+  `.apis.openai_luna`, `.apis.deepseek`, `.apis.gemma4`, `.apis.muse`.
 - External: time, typing (stdlib).
 
 Requirements
@@ -44,9 +44,11 @@ Requirements
 - Python 3.7+
 - Network access to MusicBrainz, Wikidata, and Wikipedia.
 - Optional: `GROQ_API_KEY`, `OPENAI_API_KEY` (the model ID is the public
-  constant `OPENAI_MODEL_ID = "gpt-6-luna"`), `DEEPSEEK_API_KEY` and
-  `META_API_KEY` for the AI fallbacks. Absence of these keys degrades
-  gracefully (the corresponding fallback returns `None`).
+  constant `OPENAI_MODEL_ID = "gpt-6-luna"`), `DEEPSEEK_API_KEY`,
+  `GOOGLE_API_KEY` (Gemma model ID is the public constant
+  `GEMMA_MODEL_ID = "gemma-4-26b-a4b-it"`) and `META_API_KEY` for the AI
+  fallbacks. Absence of these keys degrades gracefully (the corresponding
+  fallback returns `None`).
 
 Notes
 -----
@@ -70,7 +72,8 @@ Notes
   (via `detect_script_from_name`), then a fixed list
   `['es', 'pt', 'fr', 'de', 'it', 'hi', 'ko', 'ja', 'zh', 'ar', 'tr', 'ru']`.
 - **AI fallbacks are not variation-aware**: GPT-OSS, GPT-6 Luna,
-  DeepSeek, and Muse Spark are called with the **original** artist name only.
+  DeepSeek, Gemma 4, and Muse Spark are called with the **original** artist
+  name only.
 - **AI fallbacks are not chained on partial results**: if a provider
   returns a country, the pipeline short-circuits and the remaining AIs are
   not called.
@@ -86,6 +89,7 @@ import time
 from typing import Optional, Tuple
 
 from .apis.deepseek import search_deepseek_fallback
+from .apis.gemma4 import search_gemma4_fallback
 from .apis.gpt_oss import search_groq_fallback
 from .apis.openai_luna import search_openai_luna_fallback
 from .apis.muse import search_muse_fallback
@@ -131,7 +135,8 @@ def search_country(artist: str) -> Tuple[Optional[str], str]:
     5. GPT-OSS API fallback (via Groq).
     6. GPT-6 Luna API fallback (via OpenAI).
     7. DeepSeek API fallback.
-    8. Muse Spark API fallback (Meta).
+    8. Gemma 4 API fallback (via Google AI, Google Search grounding).
+    9. Muse Spark API fallback (Meta).
 
     The first source that returns a non-`None` country wins and the
     cascade short-circuits.
@@ -214,7 +219,13 @@ def search_country(artist: str) -> Tuple[Optional[str], str]:
     if deepseek_country:
         return deepseek_country, "DeepSeek API"
 
-    # --- 8. Muse Spark fallback (Meta) ---
+    # --- 8. Gemma 4 fallback (Google AI, Google Search grounding) ---
+    logger.debug(f"  🔍 Using Gemma 4 fallback for country: {artist}")
+    gemma_country, _, _ = search_gemma4_fallback(artist)
+    if gemma_country:
+        return gemma_country, "Gemma 4 (Google Search)"
+
+    # --- 9. Muse Spark fallback (Meta) ---
     logger.debug(f"  🔍 Using Muse Spark fallback for country: {artist}")
     muse_country, _, _ = search_muse_fallback(artist)
     if muse_country:
