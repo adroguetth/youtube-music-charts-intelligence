@@ -42,6 +42,9 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {}
 from .q_pop_q_rock import GENRE_MAPPINGS as _Q_POP_Q_ROCK
 GENRE_MAPPINGS.update(_Q_POP_Q_ROCK)
 
+from .uzbek_pop_rock import GENRE_MAPPINGS as _UZBEK_POP_ROCK
+GENRE_MAPPINGS.update(_UZBEK_POP_ROCK)
+
 from .kurdish_pop_rock import GENRE_MAPPINGS as _KURDISH_POP_ROCK
 GENRE_MAPPINGS.update(_KURDISH_POP_ROCK)
 
