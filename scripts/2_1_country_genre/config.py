@@ -155,7 +155,7 @@ ARTIST_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 # Temporary test scan: when set to a positive integer, read the latest chart
 # database and enrich only its first N unique artists (chart order). Use None
 # for the normal chart-driven flow.
-TEST_ONLY_FIRST_N_ARTISTS = 80
+TEST_ONLY_FIRST_N_ARTISTS = 100
 
 
 # ============================================================================
@@ -212,6 +212,12 @@ OPENAI_API_KEY_ENV = "OPENAI_API_KEY"
 # Public GPT-6 Luna model ID. The model name is not a secret, so it lives in
 # code; only the API key is a secret.
 OPENAI_MODEL_ID = "gpt-6-luna"
+
+# Environment variable name used by the Gemma 4 (Google AI) fallback client.
+GEMMA_API_KEY_ENV = "GOOGLE_API_KEY"
+
+# Public Gemma 4 model ID (26B). The model name is not a secret.
+GEMMA_MODEL_ID = "gemma-4-26b-a4b-it"
 
 
 # ============================================================================
