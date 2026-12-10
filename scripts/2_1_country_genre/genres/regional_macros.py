@@ -46,6 +46,10 @@ Features
     candidates when the rule fires.
   - `map_generic_to`: generic labels (e.g., "pop", "rock") remapped to a
     country-specific macro when no stronger signal exists.
+  - `map_generic_from` (optional): restricts `map_generic_to` to specific
+    generic macros. Defaults to all of `GENERIC_MACROS`. India uses
+    `["Pop"]`, so a generic `Pop` becomes `Indian Pop` while `Rock`,
+    `Hip-Hop/Rap` and other Indian genres keep their own macro.
 - `DEFAULT_GENRE_PRIORITY` provides a safe fallback (`["Pop"]`) for artists
   with no resolvable country.
 - Region-grouped organization of `COUNTRY_GENRE_PRIORITY` for
@@ -347,7 +351,9 @@ COUNTRY_SPECIFIC_RULES: Dict[str, Dict[str, Any]] = {
     },
     "India": {
         "keywords": ["indian", "bollywood", "punjabi", "bhangra", "filmi", "hindustani", "carnatic", "ghazal", "qawwali", "sufi"],
-        "bonus_extra": 1.5
+        "bonus_extra": 1.5,
+        "map_generic_to": "Indian Pop",
+        "map_generic_from": ["Pop"],
     },
     "Pakistan": {
         "keywords": ["pakistani pop", "urdu", "lollywood", "indian", "bollywood"],
