@@ -307,7 +307,7 @@ COUNTRY_GENRE_PRIORITY: Dict[str, List[str]] = {
 
     # Central Asia
     "Kazakhstan": ["Q-pop/Q-rock", "Pop", "Hip-Hop/Rap"],
-    "Uzbekistan": ["Pop", "Hip-Hop/Rap"],
+    "Uzbekistan": ["Uzbek Pop/Rock", "Pop", "Hip-Hop/Rap"],
 
     # Oceania
     "Australia": [
@@ -356,9 +356,19 @@ COUNTRY_SPECIFIC_RULES: Dict[str, Dict[str, Any]] = {
         "map_generic_from": ["Pop"],
     },
     "Pakistan": {
-        "keywords": ["pakistani pop", "urdu", "lollywood", "indian", "bollywood"],
+        "keywords": ["pakistani pop", "urdu", "lollywood", "pashto", "sindhi", "coke studio", "indian", "bollywood"],
         "bonus_extra": 1.5,
-        "prefer_genre": "Pakistani Pop"
+        "prefer_genre": "Pakistani Pop",
+        "map_generic_to": "Pakistani Pop",
+        "map_generic_from": ["Pop", "Rock"],
+        "map_generic_genre": {
+            "pop": "Pakistani Pop",
+            "rock": "Pakistani Rock",
+            "qawwali": "Qawwali (Pakistani)",
+            "ghazal": "Ghazal (Pakistani)",
+            "sufi": "Sufi Rock / Sufi Pop",
+            "sufi rock": "Sufi Rock / Sufi Pop",
+        },
     },
     "Bangladesh": {
         "keywords": ["bangladeshi pop", "bengali", "indian"],
@@ -472,6 +482,16 @@ COUNTRY_SPECIFIC_RULES: Dict[str, Dict[str, Any]] = {
         "bonus_extra": 1.5,
         "force_macro": "Q-pop/Q-rock",
         "map_generic_to": "Q-pop/Q-rock"
+    },
+    "Uzbekistan": {
+        "keywords": ["uzbek", "uzbekistan", "o'zbek", "ozbek", "узбек", "ўзбек"],
+        "bonus_extra": 1.5,
+        "map_generic_to": "Uzbek Pop/Rock",
+        "map_generic_from": ["Pop", "Rock"],
+        "map_generic_genre": {
+            "pop": "Pop Uzbeko",
+            "rock": "Rock Uzbeko",
+        },
     },
     "Nepal": {
         "keywords": ["nepali pop", "nepop"],
