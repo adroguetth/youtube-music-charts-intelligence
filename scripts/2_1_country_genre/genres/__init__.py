@@ -67,6 +67,7 @@ Email: adroguett.consultor@gmail.com
 """
 
 import importlib
+import re
 from typing import Dict, Tuple
 
 from .macro_genres import GENERIC_MACROS, MACRO_GENRES
@@ -99,6 +100,55 @@ GENRE_MAPPINGS.update(_GLOBAL_PACKAGE.GENRE_MAPPINGS)
 from .regional import GENRE_MAPPINGS as _REGIONAL_MAPPINGS
 
 GENRE_MAPPINGS.update(_REGIONAL_MAPPINGS)
+
+
+def _clean_canonical_label(canonical: str) -> str:
+    """
+    Return the user-facing canonical label for a catch-all genre entry.
+
+    Removes a trailing parenthetical descriptor and the generic `General`
+    prefix/suffix, so the stored `genre` reads `Indian Pop` instead of
+    `General Indian Pop` and `Afrobeats` instead of
+    `Afrobeats General (English / Yoruba / Pidgin)`.
+    """
+    label = re.sub(r"\s*\([^)]*\)\s*$", "", canonical).strip()
+    label = re.sub(r"^General\s+", "", label)
+    label = re.sub(r"\s+General$", "", label)
+    return label.strip() or canonical
+
+
+def _normalize_canonical_labels(
+    mappings: Dict[str, Tuple[str, str, str]]
+) -> Dict[str, Tuple[str, str, str]]:
+    """
+    Rewrite canonical labels to their clean display form when unambiguous.
+
+    A cleaned label is applied only when every canonical that maps to it
+    shares one macro-genre; otherwise the original label is kept. This keeps
+    `GENRE_TO_MACRO` unambiguous while removing the awkward `General ...`
+    and parenthetical forms from the `genre` column.
+    """
+    macros_by_cleaned: Dict[str, set] = {}
+    for macro, canonical, _variant in mappings.values():
+        macros_by_cleaned.setdefault(
+            _clean_canonical_label(canonical), set()
+        ).add(macro)
+
+    cleaned_by_canonical: Dict[str, str] = {}
+    for _macro, canonical, _variant in mappings.values():
+        cleaned = _clean_canonical_label(canonical)
+        if len(macros_by_cleaned[cleaned]) == 1:
+            cleaned_by_canonical[canonical] = cleaned
+        else:
+            cleaned_by_canonical[canonical] = canonical
+
+    return {
+        variant: (macro, cleaned_by_canonical[canonical], original_variant)
+        for variant, (macro, canonical, original_variant) in mappings.items()
+    }
+
+
+GENRE_MAPPINGS = _normalize_canonical_labels(GENRE_MAPPINGS)
 
 # Derived lookup: canonical genre -> macro-genre. Consumers resolve a raw
 # source label to a canonical genre first and then read the macro here.
