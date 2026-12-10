@@ -37,7 +37,10 @@ Email: adroguett.consultor@gmail.com
 from typing import List, Optional, Tuple
 
 from ..genres import GENRE_TO_MACRO
-from ..genres.country_generic_remap import country_generic_macro
+from ..genres.country_generic_remap import (
+    country_generic_genre,
+    country_generic_macro,
+)
 from ..genres.macro_genres import MACRO_GENRES
 from ..utils.text_utils import normalize_text
 from .normalization import _representative_genre, detect_genre
@@ -82,6 +85,10 @@ def _resolve_raw_genre(
         normalized = normalize_text(raw_genre)
         if normalized in _INDIA_FILM_SCORE_LABELS:
             return _INDIA_FILM_SCORE_GENRE, _INDIA_FILM_SCORE_MACRO
+
+    local_genre = country_generic_genre(raw_genre, country)
+    if local_genre:
+        return local_genre, GENRE_TO_MACRO.get(local_genre)
 
     canonical = detect_genre(raw_genre)
     if canonical:
