@@ -40,7 +40,10 @@ from collections import defaultdict
 from typing import List, Optional, Tuple
 
 from ..genres import GENRE_TO_MACRO
-from ..genres.country_generic_remap import country_generic_macro
+from ..genres.country_generic_remap import (
+    country_generic_genre,
+    country_generic_macro,
+)
 from ..genres.macro_genres import MACRO_GENRES
 from ..genres.regional_macros import (
     COUNTRY_GENRE_PRIORITY,
@@ -184,7 +187,9 @@ def select_primary_genre(
     genre_votes: defaultdict[str, float] = defaultdict(float)
 
     for subgenre, weight, source in genre_candidates:
-        canonical = detect_genre(subgenre)
+        canonical = country_generic_genre(subgenre, country)
+        if not canonical:
+            canonical = detect_genre(subgenre)
         macro = GENRE_TO_MACRO.get(canonical) if canonical else None
 
         if canonical and macro:
@@ -210,7 +215,9 @@ def select_primary_genre(
         # in India, which is `Indian Pop`) vote for the local macro too.
         # `map_generic_from` keeps the remap narrow.
         for subgenre, weight, _ in genre_candidates:
-            canonical = detect_genre(subgenre)
+            canonical = country_generic_genre(subgenre, country)
+            if not canonical:
+                canonical = detect_genre(subgenre)
             macro = GENRE_TO_MACRO.get(canonical) if canonical else None
             mapped = country_generic_macro(macro, country)
             if mapped:
