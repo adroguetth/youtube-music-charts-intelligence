@@ -152,9 +152,10 @@ ARTIST_DB_PATH = (
 # tries to open the database. Idempotent and safe to re-run.
 ARTIST_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-# Temporary test scan: only rows stored with this macro-genre are enriched;
-# the rest keep `genre = NULL`. Use None for the normal chart-driven flow.
-TEST_ONLY_MACRO_GENRE = "Pop"
+# Temporary test scan: when set to a positive integer, use the existing
+# `artist` table as the source and enrich only the first N rows. Use None
+# for the normal chart-driven flow.
+TEST_ONLY_FIRST_N_ARTISTS = 30
 
 
 # ============================================================================
