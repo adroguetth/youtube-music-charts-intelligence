@@ -2,14 +2,15 @@
 Qwen API Client (via Groq) - Fallback Country and Genre Detection
 ============================================================================
 Fallback detection module for musical artist metadata. Uses the official
-Groq SDK to query the Qwen 27B model when other sources (including GPT-OSS)
-return no results. Provides country of origin and primary musical genre 
-for a given artist name.
+Groq SDK to query the Qwen 27B model when the earlier AI fallbacks
+(including GPT-OSS) return no results. Provides country of origin and
+primary musical genre for a given artist name.
 
-This module acts as a secondary AI fallback in the metadata detection
-pipeline. It includes lazy client initialization, in-memory caching, rate
-limiting, and robust JSON extraction with validation/normalization of
-returned values.
+This module is the final AI fallback in the metadata detection pipeline
+(GPT-6 Luna -> DeepSeek -> Gemma 4 -> Muse Spark -> GPT-OSS -> Qwen). It
+waits 10s before each call because the Groq free plan allows roughly 10
+requests per minute. It also includes lazy client initialization,
+in-memory caching, and robust JSON extraction with normalization.
 
 Features
 --------
@@ -37,7 +38,8 @@ Notes
 -----
 - The module-level client and cache are singletons shared across calls
   within the same process.
-- Rate limiting is applied via a 0.3s sleep between calls.
+- Rate limiting is applied via a 10s sleep before each call, because the
+  Groq free plan allows roughly 10 requests per minute.
 - The prompt is intentionally identical to the other AI fallbacks for
   consistency across fallback sources.
 - Failures are cached as `(None, None, "Qwen failed")` to avoid retrying
@@ -56,7 +58,7 @@ from typing import Optional, Tuple
 
 from groq import Groq
 
-from ..config import logger
+from ..config import GROQ_RATE_LIMIT_SECONDS, logger
 from ..utils.country_utils import validate_and_normalize_country
 
 # ============================================================================
@@ -147,8 +149,9 @@ def search_qwen_fallback(
     if not client:
         return None, None, "Qwen not available"
 
-    # Rate limiting
-    time.sleep(0.3)
+    # Groq free plans allow ~10 requests/minute. Wait before each call so
+    # Qwen and GPT-OSS do not exhaust the shared quota.
+    time.sleep(GROQ_RATE_LIMIT_SECONDS)
 
     prompt = _build_prompt(artist, context_country)
 
