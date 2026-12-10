@@ -1,81 +1,230 @@
 """
-Country Generic Remap
+Macro Genres - Canonical Genre Target Definitions
 ============================================================================
-Resolve a global generic macro to the local macro of a country's music scene.
+Canonical list of every recognized macro-genre used by the genre detection
+and ranking pipeline. This module is the **single source of truth** for the
+set of valid macro-genre targets: every macro-genre referenced elsewhere
+(e.g., as the first element of `GENRE_MAPPINGS` tuples, in
+`COUNTRY_GENRE_PRIORITY` lists, or in `force_macro` / `map_generic_to`
+fields of `COUNTRY_SPECIFIC_RULES`) must be a member of `MACRO_GENRES`.
 
-A source may label an artist as just `Pop` or `Rock`. For some countries the
-same generic word means the local scene (`Pop` in India is `Indian Pop`,
-`Pop` in South Korea is `K-Pop/K-Rock`). `COUNTRY_SPECIFIC_RULES` already
-stores the target macro in `map_generic_to`; this module owns the single
-decision used by every path that receives a generic label, so structured
-sources, AI fallbacks and weighted voting all agree.
+It also exposes `GENERIC_MACROS`, the subset of macro-genres considered
+"generic" (Anglo-centric mainstream categories) that may be remapped to
+region-specific genres when country context is available (e.g., `"Pop"` →
+`"K-Pop/K-Rock"` for a South Korean artist).
 
-The remap is deliberately narrow:
-
-- Only macros in `GENERIC_MACROS` are candidates.
-- `map_generic_from` can restrict the remap to specific generic macros.
-  India uses `["Pop"]`, so Indian `Rock` and `Hip-Hop/Rap` keep their own
-  macro instead of being absorbed into `Indian Pop`.
-- Countries without a `map_generic_to` rule return `None`; the caller keeps
-  the original macro.
+Metadata
+--------
+MACRO       : "All macro-genres (taxonomy registry)"
+LEVEL       : "global"
+REGION      : "Global"
+COUNTRY     : None
+DIASPORA    : ["Global"]
+LANGUAGE    : ["English"]
+ERA         : "N/A (taxonomy registry)"
 
 Features
 --------
-- Single source of truth for generic-to-local macro remapping.
-- Optional per-country allow-list (`map_generic_from`).
-- Pure function: no I/O, no side effects.
+- `MACRO_GENRES`: complete, alphabetically ordered list of all valid
+  macro-genre targets, spanning global mainstream categories and regional
+  scenes (Latin urban, East Asian pop idioms, African dance genres,
+  European folk styles, Indigenous/Pacific scenes, and the new
+  `Soundtrack` category).
+- `GENERIC_MACROS`: subset of mainstream macro-genres eligible for
+  country-based remapping via `COUNTRY_SPECIFIC_RULES.map_generic_to`.
+- Deterministic and side-effect-free: consumed at import time by
+  `genre_detector`, `regional_macros`, and the merged `genres` package.
 
 Dependencies
 ------------
-- Internal: `.macro_genres` (GENERIC_MACROS),
-  `.regional_macros` (COUNTRY_SPECIFIC_RULES).
-- External: typing (stdlib).
+- Internal: none (this is a leaf data module).
+- External: none (pure Python data).
+
+Requirements
+------------
+- Python 3.7+
+- No external packages or environment variables required.
+
+Notes
+-----
+- **Integrity invariant**: every string in `MACRO_GENRES` must be
+  referenced consistently (exact spelling, exact spacing, exact
+  capitalization, exact diacritics) by consumers. Common pitfalls:
+  - Space around `/` matters: `"K-Pop/K-Rock"` ≠ `"K-Pop / K-Rock"`.
+  - Diacritics matter: `"Reggaetón/Trap Latino"` ≠ `"Reggaeton/Trap Latino"`,
+    `"Electrónica/Dance"` ≠ `"Electronica/Dance"`,
+    `"Folklore/Raíces"` ≠ `"Folklore/Raices"`.
+  - Hyphens vs. spaces matter: `"Afro-soul"` ≠ `"Afro Soul"`.
+- `MACRO_GENRES` is a **list**, not a set, to preserve deterministic
+  iteration order.
+- `GENERIC_MACROS` is a **set** because membership tests are the primary
+  operation (`if macro in GENERIC_MACROS: ...`) and order is irrelevant.
+- Adding a new macro-genre requires touching the leaf module that defines
+  it, `MACRO_GENRES`, and (optionally) `regional_macros`. Forgetting one of
+  these causes silent ranking failures, not import-time errors.
+- This module is pure data: no I/O, no side effects, deterministic on
+  import.
 
 Author: Alfonso Droguett
 Repository: https://github.com/adroguetth/youtube-music-charts-intelligence
 Email: adroguett.consultor@gmail.com
 """
 
-from typing import Optional
+from typing import List, Set
 
-from .macro_genres import GENERIC_MACROS
-from .regional_macros import COUNTRY_SPECIFIC_RULES
+# ============================================================================
+# MACRO GENRES — CANONICAL GENRE TARGETS
+# ============================================================================
+# Complete list of all macro-genres used in the system.
+# Ordering is alphabetical to ease maintenance; it is NOT semantic
+# (unlike COUNTRY_GENRE_PRIORITY, whose ordering carries ranking meaning).
+
+MACRO_GENRES: List[str] = [
+    'Aboriginal Australian Pop/Rock',
+    'Afghan Pop/Rock',
+    'Afrobeats',
+    'Afro-soul',
+    'Alpine Folk',
+    'Alternative',
+    'Amapiano',
+    'Apala',
+    'Arabic Pop/Rock',
+    'Bachata',
+    'Balochi Pop/Rock',
+    'Bangladeshi Pop/Rock',
+    'Benga',
+    'Bhutanese Pop/Rock',
+    'Bongo',
+    'Bongo Flava',
+    'Brazilian Regional',
+    'Bruneian Pop/Rock',
+    'Burmese Pop/Rock',
+    'Calypso / Soca',
+    'Cambodian Pop/Rock',
+    'Canzone Italiana',
+    'Chalga',
+    'Chanson',
+    'Classical',
+    'Coladeira',
+    'Country',
+    'Coupé-Décalé',
+    'Cumbia',
+    'C-Pop/C-Rock',
+    'Dancehall/Reggae',
+    'Dansband',
+    'Electrónica/Dance',
+    'Electroswing',
+    'Ethio-jazz',
+    'Experimental/Prog/Art',
+    'Flamenco / Copla',
+    'Folklore/Raíces',
+    'Fuji',
+    'Funaná',
+    'Funk Brasileiro',
+    'Gengetone',
+    'Gnawa',
+    'Hawaiian Pop/Rock',
+    'Highlife',
+    'Hip-Hop/Rap',
+    'HK-Pop/HK-Rock',
+    'Hmong Pop/Rock',
+    'Indian Pop',
+    'Indonesian Pop/Dangdut',
+    'Isicathamiya',
+    'Iskelmä',
+    'Israeli Pop/Rock',
+    'Jazz/Blues',
+    'Jùjú',
+    'J-Pop/J-Rock',
+    'Kapuka',
+    'Karen Pop/Rock',
+    'Kashmiri Pop/Rock',
+    'Kizomba/Zouk',
+    'Klezmer',
+    'Kuduro',
+    'Kurdish Pop/Rock',
+    'Kwaito',
+    'K-Pop/K-Rock',
+    'Lao Pop/Rock',
+    'Laïko',
+    'Macanese Pop/Rock',
+    'Malaysian Pop',
+    'Maldivian Pop/Rock',
+    'Manele',
+    'Māori Pop/Rock',
+    'Marrabenta',
+    'Maskandi',
+    'Mbaqanga',
+    'Mbalax',
+    'Mbube',
+    'Metal',
+    'Mongolian Pop/Rock/Metal',
+    'Nepali Pop/Rock',
+    'Northeast Indian Pop/Rock',
+    'Ogene',
+    'OPM',
+    'Pacific Electronica',
+    'Pakistani Pop',
+    'Papuan Pop/Rock',
+    'Pasifika Pop/Rock',
+    'PNG Pop/Rock',
+    'Pop',
+    'Post-Punk/New Wave',
+    'Punk',
+    'Q-pop/Q-rock',
+    'R&B/Soul',
+    'Reggaetón/Trap Latino',
+    'Regional Mexicano',
+    'Rock',
+    'Roma Music',
+    'Sakara',
+    'Schlager',
+    'Shangaan Electro',
+    'Siberian Indigenous Pop/Rock',
+    'Singaporean Pop',
+    'Soukous/Ndombolo',
+    'Soundtrack',
+    'Sri Lankan Pop/Rock',
+    'Taarab',
+    'Tallava',
+    'Tibetan Pop/Rock',
+    'Timorese Pop/Rock',
+    'Torres Strait Islander Pop/Rock',
+    'Tropical/Salsa/Merengue/Bolero',
+    'Turkish Pop/Rock',
+    'Turbo-folk',
+    'T-Pop/T-Rock',
+    'TW-Pop/TW-Rock',
+    'Uyghur Pop/Rock',
+    'Uzbek Pop/Rock',
+    'Vallenato',
+    'V-Pop/V-Rock',
+    'Zim Dancehall',
+]
 
 
-def country_generic_macro(
-    macro: Optional[str],
-    country: Optional[str],
-) -> Optional[str]:
-    """
-    Return the country-specific macro for a generic macro, or None.
+# ============================================================================
+# GENERIC MACROS — SUBJECT TO COUNTRY-BASED REMAPPING
+# ============================================================================
+# Subset of macro-genres considered "generic" (mainstream Anglo categories)
+# and eligible for remapping to region-specific genres when country context
+# is available via COUNTRY_SPECIFIC_RULES.map_generic_to.
+#
+# Example: a South Korean artist tagged as "Pop" may be remapped to
+# "K-Pop/K-Rock" because "Pop" ∈ GENERIC_MACROS and South Korea defines
+# map_generic_to = "K-Pop/K-Rock".
 
-    Parameters
-    ----------
-    macro : str or None
-        Macro-genre derived from a canonical genre.
-    country : str or None
-        Resolved artist country.
-
-    Returns
-    -------
-    str or None
-        The local macro (for example `Indian Pop` for `Pop` in India) when
-        the country defines `map_generic_to` and the macro is allowed by
-        `map_generic_from`. `None` means "keep the original macro".
-    """
-    if not macro or not country:
-        return None
-
-    rule = COUNTRY_SPECIFIC_RULES.get(country)
-    if not rule:
-        return None
-
-    target = rule.get("map_generic_to")
-    if not target:
-        return None
-
-    allowed = rule.get("map_generic_from", GENERIC_MACROS)
-    if macro in GENERIC_MACROS and macro in allowed:
-        return target
-
-    return None
+GENERIC_MACROS: Set[str] = {
+    'Alternative',
+    'Classical',
+    'Country',
+    'Electrónica/Dance',
+    'Folklore/Raíces',
+    'Hip-Hop/Rap',
+    'Jazz/Blues',
+    'Metal',
+    'Pop',
+    'Punk',
+    'R&B/Soul',
+    'Rock',
+}
