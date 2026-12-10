@@ -69,6 +69,10 @@ def main() -> None:
         logger.info(
             f"🧪 TEST MODE: only the first {limit} artists will be scanned"
         )
+        # Repair legacy labels even in test mode, so a previously stored
+        # non-genre (for example `Languages As Genres`) is corrected before
+        # completeness checks would skip the artist.
+        clean_invalid_artist_genres()
         chart_db = get_latest_chart_database()
         artists_by_table = (
             get_first_chart_artists(chart_db, limit) if chart_db else {}
