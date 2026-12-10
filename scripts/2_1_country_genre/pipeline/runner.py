@@ -36,6 +36,7 @@ from ..utils.db_utils import (
     create_database,
     get_artists_by_chart_table,
     get_first_artists,
+    get_first_chart_artists,
     get_latest_chart_database,
     insert_artist,
     merge_duplicate_artists,
@@ -59,14 +60,30 @@ def main() -> None:
     create_database()
 
     if config.TEST_ONLY_FIRST_N_ARTISTS:
-        # Test scan: use the existing artist table as the source and process
-        # only its first N rows, leaving every other row untouched.
+        # Test scan: read the latest chart database (the same source as a
+        # normal run) and process only its first N artists. This keeps
+        # working on a fresh runner where the artist database does not exist
+        # yet: the schema was just created above and the selected artists
+        # are inserted as they are resolved.
         limit = config.TEST_ONLY_FIRST_N_ARTISTS
         logger.info(
             f"🧪 TEST MODE: only the first {limit} artists will be scanned"
         )
-        test_artists = set(get_first_artists(limit))
-        artists_by_table = {f"artist_db[first {limit}]": test_artists}
+        chart_db = get_latest_chart_database()
+        artists_by_table = (
+            get_first_chart_artists(chart_db, limit) if chart_db else {}
+        )
+        if not any(artists_by_table.values()):
+            # Fallback: no chart source available, use the existing artist
+            # table so a previously built database can still be completed.
+            logger.warning(
+                "⚠️ No artists found in the latest chart database; "
+                "falling back to the existing artist table."
+            )
+            test_artists = set(get_first_artists(limit))
+            artists_by_table = {
+                f"artist_db[first {limit}]": test_artists
+            }
     else:
         # Normal mode: repair stored labels and merge artist variants before
         # reading the latest chart database.
