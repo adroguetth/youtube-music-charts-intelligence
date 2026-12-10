@@ -155,7 +155,7 @@ ARTIST_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 # Temporary test scan: when set to a positive integer, read the latest chart
 # database and enrich only its first N unique artists (chart order). Use None
 # for the normal chart-driven flow.
-TEST_ONLY_FIRST_N_ARTISTS = 40
+TEST_ONLY_FIRST_N_ARTISTS = 80
 
 
 # ============================================================================
