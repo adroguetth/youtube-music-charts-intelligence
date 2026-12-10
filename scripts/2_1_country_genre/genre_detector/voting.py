@@ -24,7 +24,8 @@ Features
 Dependencies
 ------------
 - Internal: `..genres` (GENRE_TO_MACRO),
-  `..genres.macro_genres` (GENERIC_MACROS, MACRO_GENRES),
+  `..genres.country_generic_remap` (country_generic_macro),
+  `..genres.macro_genres` (MACRO_GENRES),
   `..genres.regional_macros` (COUNTRY_GENRE_PRIORITY,
   COUNTRY_SPECIFIC_RULES, DEFAULT_GENRE_PRIORITY),
   `.normalization` (detect_genre, _representative_genre).
@@ -39,7 +40,8 @@ from collections import defaultdict
 from typing import List, Optional, Tuple
 
 from ..genres import GENRE_TO_MACRO
-from ..genres.macro_genres import GENERIC_MACROS, MACRO_GENRES
+from ..genres.country_generic_remap import country_generic_macro
+from ..genres.macro_genres import MACRO_GENRES
 from ..genres.regional_macros import (
     COUNTRY_GENRE_PRIORITY,
     COUNTRY_SPECIFIC_RULES,
@@ -203,15 +205,16 @@ def select_primary_genre(
                     macro_votes[known_macro] += float(weight)
                     break
 
-    if country and country in COUNTRY_SPECIFIC_RULES:
-        rule = COUNTRY_SPECIFIC_RULES[country]
-        map_to = rule.get("map_generic_to")
-        if map_to:
-            for subgenre, weight, _ in genre_candidates:
-                canonical = detect_genre(subgenre)
-                macro = GENRE_TO_MACRO.get(canonical) if canonical else None
-                if macro and macro in GENERIC_MACROS:
-                    macro_votes[map_to] += float(weight)
+    if country:
+        # Generic macros that the country remaps locally (for example `Pop`
+        # in India, which is `Indian Pop`) vote for the local macro too.
+        # `map_generic_from` keeps the remap narrow.
+        for subgenre, weight, _ in genre_candidates:
+            canonical = detect_genre(subgenre)
+            macro = GENRE_TO_MACRO.get(canonical) if canonical else None
+            mapped = country_generic_macro(macro, country)
+            if mapped:
+                macro_votes[mapped] += float(weight)
 
     if country and macro_votes:
         priority = COUNTRY_GENRE_PRIORITY.get(country, DEFAULT_GENRE_PRIORITY)
