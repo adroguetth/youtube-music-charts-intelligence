@@ -46,7 +46,11 @@ import sqlite3
 
 from ... import config
 from ...config import logger
-from ...genres import GENRE_MAPPINGS, GENRE_TO_MACRO
+from ...genres import (
+    GENRE_MAPPINGS,
+    GENRE_TO_MACRO,
+    _clean_canonical_label,
+)
 from ...genres.macro_genres import MACRO_GENRES
 from ..text_utils import normalize_text
 from .artist_schema import _ARTIST_TABLE_NAME
@@ -88,12 +92,20 @@ def clean_invalid_artist_genres() -> int:
         for name, country, genre, macro_genre in rows:
             # A stored value may be a canonical display form or a raw
             # variant. Resolve both to a canonical genre before validating.
+            # Labels written by older versions (`General Indian Pop`,
+            # `Afrobeats General (...)`) are reduced to their clean form so
+            # they match the current taxonomy instead of being cleared.
             mapping = GENRE_MAPPINGS.get(normalize_text(genre))
-            canonical = (
-                mapping[1]
-                if mapping
-                else (genre if genre in GENRE_TO_MACRO else None)
-            )
+            if mapping:
+                canonical = mapping[1]
+            else:
+                cleaned = _clean_canonical_label(genre) if genre else None
+                if cleaned in GENRE_TO_MACRO:
+                    canonical = cleaned
+                elif genre in GENRE_TO_MACRO:
+                    canonical = genre
+                else:
+                    canonical = None
 
             if country == "India" and canonical == "Film Score":
                 new_genre = _INDIA_FILM_SCORE_GENRE
