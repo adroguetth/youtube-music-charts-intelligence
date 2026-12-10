@@ -155,7 +155,7 @@ ARTIST_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 # Temporary test scan: when set to a positive integer, read the latest chart
 # database and enrich only its first N unique artists (chart order). Use None
 # for the normal chart-driven flow.
-TEST_ONLY_FIRST_N_ARTISTS = 100
+TEST_ONLY_FIRST_N_ARTISTS = 80
 
 
 # ============================================================================
@@ -218,6 +218,12 @@ GEMMA_API_KEY_ENV = "GOOGLE_API_KEY"
 
 # Public Gemma 4 model ID (26B). The model name is not a secret.
 GEMMA_MODEL_ID = "gemma-4-26b-a4b-it"
+
+# Groq free plans allow roughly 10 requests per minute. GPT-OSS and Qwen
+# share that quota, so both clients wait this long before each call. The
+# delay is applied only when the provider is actually going to be queried
+# (missing keys or cached results return immediately).
+GROQ_RATE_LIMIT_SECONDS = 10.0
 
 
 # ============================================================================
