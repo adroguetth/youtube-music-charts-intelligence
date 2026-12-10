@@ -10,11 +10,13 @@ fallback cascade:
    - MusicBrainz (country + genre tags).
    - Wikidata (P27/P19 country, P136 genre).
    - Wikipedia (infobox + summary parsing).
-2. **AI fallbacks** (in increasing cost, only when structured sources miss):
-   - GPT-OSS via Groq (first AI fallback).
-   - GPT-6 Luna via OpenAI (second AI fallback).
-   - DeepSeek (third AI fallback).
-   - Muse Spark / Meta (final AI fallback, deep reasoning).
+2. **AI fallbacks** (only when structured sources miss):
+   - GPT-6 Luna via OpenAI (first AI fallback).
+   - DeepSeek (second AI fallback).
+   - Gemma 4 via Google AI (third AI fallback, Google Search grounding).
+   - Muse Spark / Meta (fourth AI fallback, deep reasoning).
+   - GPT-OSS via Groq (fifth AI fallback; waits 10s for the free quota).
+   - Qwen via Groq (final AI fallback; waits 10s for the free quota).
 
 This package is designed to be imported by the main orchestration script
 (`main.py`), which drives the pipeline end-to-end.
