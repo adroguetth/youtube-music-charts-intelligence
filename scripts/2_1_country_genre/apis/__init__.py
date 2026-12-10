@@ -15,8 +15,9 @@ data source with different trade-offs (coverage, latency, reliability):
 4. GPT-OSS — first AI fallback (via Groq, 120B model).
 5. GPT-6 Luna — second AI fallback (via OpenAI, paid, multilingual).
 6. DeepSeek — third AI fallback (country + genre).
-7. Muse Spark (Meta) — final AI fallback (country + genre, deep reasoning).
-8. Qwen — retained module, not part of the active cascade.
+7. Gemma 4 — fourth AI fallback (Google Search grounding, 26B model).
+8. Muse Spark (Meta) — final AI fallback (country + genre, deep reasoning).
+9. Qwen — retained module, not part of the active cascade.
 
 Features
 --------
@@ -24,13 +25,14 @@ Features
 - Cached accessors for network-bound sources (MusicBrainz, Wikidata,
   Wikipedia) to avoid redundant requests.
 - Layered fallback strategy: structured sources first, then AI fallbacks
-  in increasing order of cost (GPT-OSS → GPT-6 Luna → DeepSeek → Muse).
+  in increasing order of cost (GPT-OSS → GPT-6 Luna → DeepSeek → Gemma 4
+  → Muse).
 - Explicit `__all__` export list grouped by source for discoverability.
 
 Dependencies
 ------------
 - Internal: `.musicbrainz`, `.wikidata`, `.wikipedia`, `.gpt_oss`,
-  `.openai_luna`, `.deepseek`, `.muse`, `.qwen` (sibling modules within the
+  `.openai_luna`, `.deepseek`, `.gemma4`, `.muse`, `.qwen` (sibling modules within the
   `apis` package).
 - External: none directly (re-export only; imports are resolved by each
   sibling module).
@@ -49,7 +51,7 @@ Notes
   network calls or API initialization.
 - The `_get_deepseek_client` helper is re-exported with a leading
   underscore for testability, but is not part of the stable public API.
-- The layering order (GPT-OSS → GPT-6 Luna → DeepSeek → Muse) reflects
+- The layering order (GPT-OSS → GPT-6 Luna → DeepSeek → Gemma 4 → Muse) reflects
   increasing cost per call and should be preserved by consumers when
   chaining fallbacks. Qwen is kept as an optional module but is no longer
   part of the active cascade.
@@ -92,6 +94,7 @@ from .wikipedia import (
 from .gpt_oss import search_groq_fallback
 from .openai_luna import search_openai_luna_fallback
 from .deepseek import _get_deepseek_client, search_deepseek_fallback
+from .gemma4 import search_gemma4_fallback
 
 # Qwen is kept for optional/manual use but is not part of the active cascade.
 from .qwen import search_qwen_fallback
@@ -121,6 +124,8 @@ __all__ = [
     # --- DeepSeek (third AI fallback) ---
     "search_deepseek_fallback",
     "_get_deepseek_client",
+    # --- Gemma 4 via Google AI (fourth AI fallback) ---
+    "search_gemma4_fallback",
     # --- Qwen via Groq (retained, not in the active cascade) ---
     "search_qwen_fallback",
     # --- Muse Spark / Meta (final AI fallback) ---
