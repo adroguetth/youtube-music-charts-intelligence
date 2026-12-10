@@ -43,10 +43,10 @@ Requirements
 ------------
 - Python 3.7+
 - Network access to MusicBrainz, Wikidata, and Wikipedia.
-- Optional: `GROQ_API_KEY`, `OPENAI_API_KEY`/`OPENAI_MODEL_ID`,
-  `DEEPSEEK_API_KEY` and `META_API_KEY` for the AI fallbacks. Absence of
-  these keys degrades gracefully (the corresponding fallback returns
-  `None`).
+- Optional: `GROQ_API_KEY`, `OPENAI_API_KEY` (the model ID is the public
+  constant `OPENAI_MODEL_ID = "gpt-6-luna"`), `DEEPSEEK_API_KEY` and
+  `META_API_KEY` for the AI fallbacks. Absence of these keys degrades
+  gracefully (the corresponding fallback returns `None`).
 
 Notes
 -----
