@@ -58,7 +58,11 @@ from typing import Optional, Tuple
 
 from groq import Groq
 
-from ..config import GROQ_RATE_LIMIT_SECONDS, logger
+from ..config import (
+    AI_REQUEST_TIMEOUT_SECONDS,
+    GROQ_RATE_LIMIT_SECONDS,
+    logger,
+)
 from ..utils.country_utils import validate_and_normalize_country
 
 # ============================================================================
@@ -98,7 +102,11 @@ def _get_groq_client() -> Optional[Groq]:
             logger.debug("Groq API key not set")
             return None
         try:
-            _GROQ_CLIENT = Groq(api_key=api_key)
+            _GROQ_CLIENT = Groq(
+                api_key=api_key,
+                timeout=AI_REQUEST_TIMEOUT_SECONDS,
+                max_retries=0,
+            )
         except Exception as e:
             logger.debug(f"Failed to initialize Groq client: {e}")
             return None
