@@ -68,7 +68,7 @@ jobs:
         if [ -z "$GOOGLE_API_KEY" ]; then echo "::warning::GOOGLE_API_KEY is not set - Gemma 4 fallback will be disabled"; else echo "✅ GOOGLE_API_KEY is set (Gemma 4)"; fi
         if [ -z "$META_API_KEY" ]; then echo "::warning::META_API_KEY is not set - Muse Spark fallback will be disabled"; else echo "✅ META_API_KEY is set"; fi
 
-    - name: 🚀 Build artist database (modular)
+    - name: 🚀 Build artist database
       timeout-minutes: 100
       run: |
         python -m scripts.2_1_country_genre
