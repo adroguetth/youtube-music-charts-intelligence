@@ -364,8 +364,8 @@ COUNTRY_SPECIFIC_RULES: Dict[str, Dict[str, Any]] = {
         "map_generic_genre": {
             "pop": "Pakistani Pop",
             "rock": "Pakistani Rock",
-            "qawwali": "Qawwali (Pakistani)",
-            "ghazal": "Ghazal (Pakistani)",
+            "qawwali": "Qawwali",
+            "ghazal": "Ghazal",
             "sufi": "Sufi Rock / Sufi Pop",
             "sufi rock": "Sufi Rock / Sufi Pop",
         },
