@@ -155,7 +155,7 @@ ARTIST_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 # Temporary test scan: when set to a positive integer, read the latest chart
 # database and enrich only its first N unique artists (chart order). Use None
 # for the normal chart-driven flow.
-TEST_ONLY_FIRST_N_ARTISTS = 180
+TEST_ONLY_FIRST_N_ARTISTS = 80
 
 
 # ============================================================================
@@ -224,6 +224,13 @@ GEMMA_MODEL_ID = "gemma-4-26b-a4b-it"
 # delay is applied only when the provider is actually going to be queried
 # (missing keys or cached results return immediately).
 GROQ_RATE_LIMIT_SECONDS = 10.0
+
+# Hard ceiling for a single AI provider call, in seconds (3 minutes). Most
+# providers answer in a few seconds, but occasionally a request is accepted
+# and then never returns. Without this cap the whole artist scan stalls on
+# that provider. The AI clients set this as their request timeout and
+# disable SDK retries so the ceiling is not multiplied.
+AI_REQUEST_TIMEOUT_SECONDS = 180
 
 
 # ============================================================================
