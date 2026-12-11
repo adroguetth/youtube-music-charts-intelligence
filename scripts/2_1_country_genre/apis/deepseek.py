@@ -51,7 +51,7 @@ import time
 from typing import Optional, Tuple
 from openai import OpenAI
 
-from ..config import logger
+from ..config import AI_REQUEST_TIMEOUT_SECONDS, logger
 from ..utils.country_utils import validate_and_normalize_country
 
 # ============================================================================
@@ -91,7 +91,9 @@ def _get_deepseek_client() -> Optional[OpenAI]:
         try:
             _DEEPSEEK_CLIENT = OpenAI(
                 api_key=api_key,
-                base_url="https://api.deepseek.com"
+                base_url="https://api.deepseek.com",
+                timeout=AI_REQUEST_TIMEOUT_SECONDS,
+                max_retries=0,
             )
         except Exception as e:
             logger.debug(f"Failed to initialize DeepSeek client: {e}")
