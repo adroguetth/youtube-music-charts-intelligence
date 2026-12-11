@@ -58,12 +58,14 @@ jobs:
         DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         META_API_KEY: ${{ secrets.META_API_KEY }}
       run: |
         echo "🔍 Checking AI API Keys..."
         if [ -z "$DEEPSEEK_API_KEY" ]; then echo "::warning::DEEPSEEK_API_KEY is not set - DeepSeek fallback will be disabled"; else echo "✅ DEEPSEEK_API_KEY is set"; fi
         if [ -z "$GROQ_API_KEY" ]; then echo "::warning::GROQ_API_KEY is not set - GPT-OSS fallback will be disabled"; else echo "✅ GROQ_API_KEY is set (GPT-OSS)"; fi
         if [ -z "$OPENAI_API_KEY" ]; then echo "::warning::OPENAI_API_KEY is not set - GPT-6 Luna fallback will be disabled"; else echo "✅ OPENAI_API_KEY is set"; fi
+        if [ -z "$GOOGLE_API_KEY" ]; then echo "::warning::GOOGLE_API_KEY is not set - Gemma 4 fallback will be disabled"; else echo "✅ GOOGLE_API_KEY is set (Gemma 4)"; fi
         if [ -z "$META_API_KEY" ]; then echo "::warning::META_API_KEY is not set - Muse Spark fallback will be disabled"; else echo "✅ META_API_KEY is set"; fi
 
     - name: 🚀 Build artist database (modular)
@@ -75,6 +77,7 @@ jobs:
         DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         META_API_KEY: ${{ secrets.META_API_KEY }}
         META_REASONING_EFFORT: high
 
