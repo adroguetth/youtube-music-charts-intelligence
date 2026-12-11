@@ -2,14 +2,14 @@
 GPT-6 Luna API Client (via OpenAI) - Fallback Country and Genre Detection
 ============================================================================
 Fallback detection module for musical artist metadata. Uses the official
-OpenAI SDK to query the GPT-6 Luna model when the structured sources and
-the Groq GPT-OSS fallback return no result. Provides country of origin and
-primary musical genre for a given artist name.
+OpenAI SDK to query the GPT-6 Luna model when the structured sources
+return no result. Provides country of origin and primary musical genre for
+a given artist name.
 
-This module is the second AI fallback in the metadata detection pipeline:
-GPT-OSS via Groq -> GPT-6 Luna via OpenAI -> DeepSeek -> Muse Spark. It
-includes lazy client initialization, in-memory caching, rate limiting, JSON
-response formatting, and graceful degradation.
+This module is the first AI fallback in the metadata detection pipeline:
+GPT-6 Luna via OpenAI -> DeepSeek -> Gemma 4 -> Muse Spark -> GPT-OSS ->
+Qwen. It includes lazy client initialization, in-memory caching, rate
+limiting, JSON response formatting, and graceful degradation.
 
 Features
 --------
@@ -62,6 +62,7 @@ from typing import Optional, Tuple
 from openai import OpenAI
 
 from ..config import (
+    AI_REQUEST_TIMEOUT_SECONDS,
     OPENAI_API_KEY_ENV,
     OPENAI_MODEL_ID,
     logger,
@@ -122,6 +123,8 @@ def _get_openai_client() -> Optional[OpenAI]:
             _OPENAI_CLIENT = OpenAI(
                 api_key=api_key,
                 base_url=_OPENAI_BASE_URL,
+                timeout=AI_REQUEST_TIMEOUT_SECONDS,
+                max_retries=0,
             )
         except Exception as e:
             _warn_unconfigured(f"OpenAI client initialization failed: {e}")
