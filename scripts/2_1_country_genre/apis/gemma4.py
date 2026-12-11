@@ -6,9 +6,9 @@ Fallback detection module for musical artist metadata. Uses the official
 tool enabled, so answers can be grounded in live web results. Provides
 country of origin and primary musical genre for a given artist name.
 
-This module is the fourth AI fallback in the metadata detection pipeline:
-GPT-OSS via Groq -> GPT-6 Luna via OpenAI -> DeepSeek -> Gemma 4 (Google
-Search) -> Muse Spark. It includes lazy client initialization, in-memory
+This module is the third AI fallback in the metadata detection pipeline:
+GPT-6 Luna via OpenAI -> DeepSeek -> Gemma 4 (Google Search) -> Muse Spark
+-> GPT-OSS -> Qwen. It includes lazy client initialization, in-memory
 caching, rate limiting, grounding-source logging, and graceful degradation.
 
 Features
@@ -20,6 +20,7 @@ Features
 - Automatic country validation and normalization.
 - Automatic canonical-genre normalization via the local genre detector.
 - Logs the web sources returned in `grounding_metadata`.
+- Hard 3-minute request timeout so a hung call never stalls the run.
 - Graceful degradation when the SDK or API key is missing, or when the
   call fails, times out or returns invalid JSON.
 
@@ -61,7 +62,12 @@ import re
 import time
 from typing import Optional, Tuple
 
-from ..config import GEMMA_API_KEY_ENV, GEMMA_MODEL_ID, logger
+from ..config import (
+    AI_REQUEST_TIMEOUT_SECONDS,
+    GEMMA_API_KEY_ENV,
+    GEMMA_MODEL_ID,
+    logger,
+)
 from ..utils.country_utils import validate_and_normalize_country
 
 # ============================================================================
@@ -73,7 +79,6 @@ _GEMMA_DISABLED_REASON: Optional[str] = None
 _GEMMA_CONFIG_WARNED = False
 
 _RATE_LIMIT_SECONDS = 0.8
-_REQUEST_TIMEOUT_SECONDS = 45
 
 
 def _warn_unconfigured(reason: str) -> None:
@@ -120,13 +125,20 @@ def _get_gemma_client():
 
         try:
             from google import genai
+            from google.genai import types
         except ImportError as exc:
             _GEMMA_DISABLED_REASON = f"google-genai is not installed ({exc})"
             _warn_unconfigured(_GEMMA_DISABLED_REASON)
             return None
 
         try:
-            _GEMMA_CLIENT = genai.Client(api_key=api_key)
+            _GEMMA_CLIENT = genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(
+                    # The SDK expects milliseconds.
+                    timeout=AI_REQUEST_TIMEOUT_SECONDS * 1000
+                ),
+            )
         except Exception as exc:
             _GEMMA_DISABLED_REASON = f"client initialization failed: {exc}"
             _warn_unconfigured(_GEMMA_DISABLED_REASON)
