@@ -43,6 +43,7 @@ Email: adroguett.consultor@gmail.com
 
 from typing import Optional
 
+from ..config import logger
 from ..utils.text_utils import normalize_text
 from .macro_genres import GENERIC_MACROS
 from .regional_macros import COUNTRY_SPECIFIC_RULES
@@ -96,9 +97,9 @@ def country_generic_genre(
 
     Some scenes split a generic word into a local genre that shares the
     country macro (`Rock` in Pakistan is `Pakistani Rock`, not the global
-    `Rock & Roll`; `Qawwali` in Pakistan is `Qawwali (Pakistani)` while in
-    India it stays under `Indian Pop`). The mapping is stored per country
-    in `COUNTRY_SPECIFIC_RULES[country]["map_generic_genre"]`.
+    `Rock & Roll`; `Qawwali` in Pakistan resolves to the local canonical
+    `Qawwali`). The mapping is stored per country in
+    `COUNTRY_SPECIFIC_RULES[country]["map_generic_genre"]`.
 
     Parameters
     ----------
@@ -124,4 +125,21 @@ def country_generic_genre(
     if not overrides:
         return None
 
-    return overrides.get(normalize_text(raw_genre))
+    target = overrides.get(normalize_text(raw_genre))
+    if not target:
+        return None
+
+    # A target must be a registered canonical genre; otherwise every caller
+    # that derives the macro from it fails (the DB cleanup used to raise a
+    # KeyError and abort the whole pass). Imported locally to avoid a cycle
+    # while the `genres` package is still initializing.
+    from . import GENRE_TO_MACRO
+
+    if target not in GENRE_TO_MACRO:
+        logger.warning(
+            f"⚠️ Ignoring genre override {country!r} -> {target!r}: "
+            f"not a registered canonical genre"
+        )
+        return None
+
+    return target
