@@ -366,8 +366,11 @@ COUNTRY_SPECIFIC_RULES: Dict[str, Dict[str, Any]] = {
             "rock": "Pakistani Rock",
             "qawwali": "Qawwali",
             "ghazal": "Ghazal",
-            "sufi": "Sufi Rock / Sufi Pop",
-            "sufi rock": "Sufi Rock / Sufi Pop",
+            "sufi": "Sufi Pop",
+            "sufi rock": "Sufi Rock",
+            "sufi pop": "Sufi Pop",
+            "pashto pop": "Pashto Pop",
+            "punjabi pop": "Punjabi Pop",
         },
     },
     "Bangladesh": {
