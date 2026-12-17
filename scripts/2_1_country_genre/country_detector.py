@@ -5,7 +5,7 @@ Orchestration module for resolving an artist's country of origin. Implements
 the layered fallback cascade that drives the country half of the metadata
 enrichment pipeline: structured sources first (MusicBrainz → Wikidata →
 Wikipedia), then AI fallbacks in this order: GPT-6 Luna → DeepSeek →
-Gemma 4 → Muse Spark → GPT-OSS → Qwen. The last two are Groq-based and
+Gemma 4 → GPT-OSS → Qwen. The last two are Groq-based and
 wait 10s each to respect the free-plan quota.
 
 The module itself contains no per-source logic — that lives in the
@@ -24,8 +24,8 @@ Features
   - Wikipedia other languages: 2 variations per language.
 - Script-aware Wikipedia fallback: the detected script's language edition
   is tried first, followed by a fixed priority list of common editions.
-- Layered AI fallback (GPT-6 Luna → DeepSeek → Gemma 4 → Muse Spark →
-  GPT-OSS → Qwen) invoked only when all structured sources miss.
+- Layered AI fallback (GPT-6 Luna → DeepSeek → Gemma 4 → GPT-OSS → Qwen)
+  invoked only when all structured sources miss.
 - Explicit rate limiting between source families (`time.sleep`) and per
   language iteration for Wikipedia.
 - Source attribution: the returned source string records both the winning
@@ -37,8 +37,8 @@ Dependencies
 - Internal: `.config` (logger), `.utils.text_utils`
   (generate_all_variations, detect_script_from_name), `.apis.musicbrainz`,
   `.apis.wikidata`, `.apis.wikipedia`, `.apis.gpt_oss`,
-  `.apis.openai_luna`, `.apis.deepseek`, `.apis.gemma4`, `.apis.muse`,
-  `.apis.gpt_oss`, `.apis.qwen`.
+  `.apis.openai_luna`, `.apis.deepseek`, `.apis.gemma4`,
+  `.apis.qwen`.
 - External: time, typing (stdlib).
 
 Requirements
@@ -48,9 +48,9 @@ Requirements
 - Optional: `GROQ_API_KEY`, `OPENAI_API_KEY` (the model ID is the public
   constant `OPENAI_MODEL_ID = "gpt-6-luna"`), `DEEPSEEK_API_KEY`,
   `GOOGLE_API_KEY` (Gemma model ID is the public constant
-  `GEMMA_MODEL_ID = "gemma-4-26b-a4b-it"`) and `META_API_KEY` for the AI
-  fallbacks. Absence of these keys degrades gracefully (the corresponding
-  fallback returns `None`).
+  `GEMMA_MODEL_ID = "gemma-4-26b-a4b-it"`) for the AI fallbacks. Absence
+  of these keys degrades gracefully (the corresponding fallback returns
+  `None`).
 
 Notes
 -----
@@ -74,8 +74,7 @@ Notes
   (via `detect_script_from_name`), then a fixed list
   `['es', 'pt', 'fr', 'de', 'it', 'hi', 'ko', 'ja', 'zh', 'ar', 'tr', 'ru']`.
 - **AI fallbacks are not variation-aware**: GPT-OSS, GPT-6 Luna,
-  DeepSeek, Gemma 4, and Muse Spark are called with the **original** artist
-  name only.
+  DeepSeek, and Gemma 4 are called with the **original** artist name only.
 - **AI fallbacks are not chained on partial results**: if a provider
   returns a country, the pipeline short-circuits and the remaining AIs are
   not called.
@@ -94,7 +93,6 @@ from .apis.deepseek import search_deepseek_fallback
 from .apis.gemma4 import search_gemma4_fallback
 from .apis.gpt_oss import search_groq_fallback
 from .apis.openai_luna import search_openai_luna_fallback
-from .apis.muse import search_muse_fallback
 from .apis.qwen import search_qwen_fallback
 from .apis.musicbrainz import search_musicbrainz_country_cached
 from .apis.wikidata import search_wikidata_country_cached
@@ -138,9 +136,8 @@ def search_country(artist: str) -> Tuple[Optional[str], str]:
     5. GPT-6 Luna API fallback (via OpenAI).
     6. DeepSeek API fallback.
     7. Gemma 4 API fallback (via Google AI, Google Search grounding).
-    8. Muse Spark API fallback (Meta).
-    9. GPT-OSS API fallback (via Groq; waits 10s for the free quota).
-    10. Qwen API fallback (via Groq; waits 10s for the free quota).
+    8. GPT-OSS API fallback (via Groq; waits 10s for the free quota).
+    9. Qwen API fallback (via Groq; waits 10s for the free quota).
 
     The first source that returns a non-`None` country wins and the
     cascade short-circuits.
@@ -223,19 +220,13 @@ def search_country(artist: str) -> Tuple[Optional[str], str]:
     if gemma_country:
         return gemma_country, "Gemma 4 (Google Search)"
 
-    # --- 8. Muse Spark fallback (Meta) ---
-    logger.debug(f"  🔍 Using Muse Spark fallback for country: {artist}")
-    muse_country, _, _ = search_muse_fallback(artist)
-    if muse_country:
-        return muse_country, "Muse Spark API"
-
-    # --- 9. GPT-OSS fallback (via Groq, waits 10s for the free quota) ---
+    # --- 8. GPT-OSS fallback (via Groq, waits 10s for the free quota) ---
     logger.debug(f"  🔍 Using GPT-OSS fallback for country: {artist}")
     gpt_oss_country, _, _ = search_groq_fallback(artist)
     if gpt_oss_country:
         return gpt_oss_country, "GPT-OSS API"
 
-    # --- 10. Qwen fallback (via Groq, waits 10s for the free quota) ---
+    # --- 9. Qwen fallback (via Groq, waits 10s for the free quota) ---
     logger.debug(f"  🔍 Using Qwen fallback for country: {artist}")
     qwen_country, _, _ = search_qwen_fallback(artist)
     if qwen_country:
