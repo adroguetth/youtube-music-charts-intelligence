@@ -7,8 +7,8 @@ return no result. Provides country of origin and primary musical genre for
 a given artist name.
 
 This module is the first AI fallback in the metadata detection pipeline:
-GPT-6 Luna via OpenAI -> DeepSeek -> Gemma 4 -> Muse Spark -> GPT-OSS ->
-Qwen. It includes lazy client initialization, in-memory caching, rate
+GPT-6 Luna via OpenAI -> DeepSeek -> Gemma 4 -> GPT-OSS -> Qwen. It
+includes lazy client initialization, in-memory caching, rate
 limiting, JSON response formatting, and graceful degradation.
 
 Features
