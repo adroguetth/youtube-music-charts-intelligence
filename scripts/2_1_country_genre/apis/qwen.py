@@ -7,7 +7,7 @@ Groq SDK to query the Qwen 27B model when the earlier AI fallbacks
 primary musical genre for a given artist name.
 
 This module is the final AI fallback in the metadata detection pipeline
-(GPT-6 Luna -> DeepSeek -> Gemma 4 -> Muse Spark -> GPT-OSS -> Qwen). It
+(GPT-6 Luna -> DeepSeek -> Gemma 4 -> GPT-OSS -> Qwen). It
 waits 10s before each call because the Groq free plan allows roughly 10
 requests per minute. It also includes lazy client initialization,
 in-memory caching, and robust JSON extraction with normalization.
