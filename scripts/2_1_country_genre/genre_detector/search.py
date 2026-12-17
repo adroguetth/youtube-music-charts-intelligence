@@ -8,8 +8,8 @@ The cascade is ordered from cheapest and most reliable to most expensive:
 1. MusicBrainz
 2. Wikidata
 3. Wikipedia (priority languages, then a fixed fallback list)
-4. AI fallbacks: GPT-6 Luna -> DeepSeek -> Gemma 4 -> Muse Spark ->
-   GPT-OSS -> Qwen (the last two wait 10s each for the Groq free quota)
+4. AI fallbacks: GPT-6 Luna -> DeepSeek -> Gemma 4 -> GPT-OSS ->
+   Qwen (the last two wait 10s each for the Groq free quota)
 5. Country priority fallback
 6. Weighted voting over the collected candidates
 
@@ -45,7 +45,6 @@ from typing import List, Optional, Tuple
 from ..apis.deepseek import search_deepseek_fallback
 from ..apis.gemma4 import search_gemma4_fallback
 from ..apis.gpt_oss import search_groq_fallback
-from ..apis.muse import search_muse_fallback
 from ..apis.musicbrainz import search_musicbrainz_genre_cached
 from ..apis.openai_luna import search_openai_luna_fallback
 from ..apis.qwen import search_qwen_fallback
@@ -255,16 +254,15 @@ def search_artist_genre(
     # leave voting with nothing usable, so it is discarded here instead.
     all_candidates = _filter_usable_candidates(all_candidates)
 
-    # --- 4. AI fallbacks: GPT-6 Luna -> DeepSeek -> Gemma 4 -> Muse ->
-    #        GPT-OSS -> Qwen. The last two are Groq-based and wait 10s
-    #        inside their clients to respect the free-plan quota.
+    # --- 4. AI fallbacks: GPT-6 Luna -> DeepSeek -> Gemma 4 -> GPT-OSS ->
+    #        Qwen. The last two are Groq-based and wait 10s inside their
+    #        clients to respect the free-plan quota.
     if not all_candidates:
         fallbacks = (
             ("GPT-6-Luna", search_openai_luna_fallback,
              "OpenAI GPT-6 Luna API"),
             ("DeepSeek", search_deepseek_fallback, "DeepSeek API"),
             ("Gemma 4", search_gemma4_fallback, "Gemma 4 Google Search API"),
-            ("Muse Spark", search_muse_fallback, "Muse Spark API"),
             ("GPT-OSS", search_groq_fallback, "GPT-OSS API"),
             ("Qwen", search_qwen_fallback, "Qwen API"),
         )
