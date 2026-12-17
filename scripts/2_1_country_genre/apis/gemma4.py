@@ -7,9 +7,9 @@ tool enabled, so answers can be grounded in live web results. Provides
 country of origin and primary musical genre for a given artist name.
 
 This module is the third AI fallback in the metadata detection pipeline:
-GPT-6 Luna via OpenAI -> DeepSeek -> Gemma 4 (Google Search) -> Muse Spark
--> GPT-OSS -> Qwen. It includes lazy client initialization, in-memory
-caching, rate limiting, grounding-source logging, and graceful degradation.
+GPT-6 Luna via OpenAI -> DeepSeek -> Gemma 4 (Google Search) -> GPT-OSS
+-> Qwen. It includes lazy client initialization, in-memory caching, rate
+limiting, grounding-source logging, and graceful degradation.
 
 Features
 --------
@@ -269,7 +269,7 @@ def search_gemma4_fallback(
     Notes
     -----
     - Returns `(None, None, "Gemma not available")` when the SDK or API key
-      is missing, so the cascade can move on to Muse Spark.
+      is missing, so the cascade can move on to GPT-OSS.
     - Search grounding may add citations; the JSON object is extracted from
       the response text defensively.
     - The genre is normalized to a canonical genre with `detect_genre`
@@ -344,8 +344,8 @@ def search_gemma4_fallback(
             # Local import to avoid circular dependency with genre_detector.
             from ..genre_detector import detect_genre
 
-            # Discard unmapped labels so the caller can try Muse Spark
-            # instead of persisting an unverified value.
+            # Discard unmapped labels so the caller can try the next
+            # provider instead of persisting an unverified value.
             genre = detect_genre(genre_raw)
 
         result = (country, genre, "Gemma 4 (Google Search)")
