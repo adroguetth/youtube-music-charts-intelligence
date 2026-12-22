@@ -1,10 +1,8 @@
 name: 2.2 - Build Song Catalog
 
 on:
-  schedule:
-    # It runs every Monday at 14:00 UTC
-    - cron: '0 14 * * 1'
-  
+  # No cron schedule for now: manual execution only (workflow_dispatch)
+  # while this stage is not yet approved.
   workflow_dispatch:
 
 env:
@@ -78,9 +76,17 @@ jobs:
               WHERE artist_country IS NULL 
                  OR artist_country = '' 
                  OR artist_country = 'Unknown'
+                 OR genre IS NULL 
+                 OR genre = '' 
+                 OR genre = 'Unknown'
                  OR macro_genre IS NULL 
                  OR macro_genre = '' 
-                 OR macro_genre = 'Unknown';
+                 OR macro_genre = 'Unknown'
+                 OR genre_scene IS NULL 
+                 OR genre_scene = '' 
+                 OR genre_scene = 'Unknown'
+                 OR resolution_version IS NULL 
+                 OR resolution_version != 'v11';
             " 2>/dev/null || echo "0")
             echo "   ⚠️  Incomplete records: $INCOMPLETE"
           fi
@@ -109,9 +115,16 @@ jobs:
             WHERE artist_country IS NOT NULL 
               AND artist_country != '' 
               AND artist_country != 'Unknown'
+              AND genre IS NOT NULL 
+              AND genre != '' 
+              AND genre != 'Unknown'
               AND macro_genre IS NOT NULL 
               AND macro_genre != '' 
-              AND macro_genre != 'Unknown';
+              AND macro_genre != 'Unknown'
+              AND genre_scene IS NOT NULL 
+              AND genre_scene != '' 
+              AND genre_scene != 'Unknown'
+              AND resolution_version = 'v11';
           ")
           echo "   ✅ Complete records: $COMPLETE ($(( COMPLETE * 100 / COUNT ))%)"
           
@@ -129,10 +142,10 @@ jobs:
           
           echo "   🎵 Top 5 genres:"
           sqlite3 charts_archive/2_2.build-song-catalog/build_song.db "
-            SELECT macro_genre, COUNT(*) as cnt 
+            SELECT genre, COUNT(*) as cnt 
             FROM artist_track 
-            WHERE macro_genre NOT IN ('Unknown', 'Multi-genre')
-            GROUP BY macro_genre 
+            WHERE genre NOT IN ('Unknown', 'Multi-genre')
+            GROUP BY genre 
             ORDER BY cnt DESC 
             LIMIT 5;
           " | while IFS='|' read genre cnt; do
@@ -218,7 +231,10 @@ jobs:
           COMPLETE=$(sqlite3 charts_archive/2_2.build-song-catalog/build_song.db "
             SELECT COUNT(*) FROM artist_track 
             WHERE artist_country NOT IN ('Unknown', '') 
-              AND macro_genre NOT IN ('Unknown', '');
+              AND genre NOT IN ('Unknown', '') 
+              AND macro_genre NOT IN ('Unknown', '') 
+              AND genre_scene NOT IN ('Unknown', '') 
+              AND resolution_version = 'v11';
           " 2>/dev/null || echo "0")
           echo "   ✅ Complete records: $COMPLETE ($(( COMPLETE * 100 / TOTAL ))%)"
           
@@ -234,8 +250,8 @@ jobs:
           echo "   🌍 Distinct countries represented: $UNIQUE_COUNTRIES"
           
           UNIQUE_GENRES=$(sqlite3 charts_archive/2_2.build-song-catalog/build_song.db "
-            SELECT COUNT(DISTINCT macro_genre) FROM artist_track 
-            WHERE macro_genre NOT IN ('Unknown', 'Multi-genre');
+            SELECT COUNT(DISTINCT genre) FROM artist_track 
+            WHERE genre NOT IN ('Unknown', 'Multi-genre');
           ")
           echo "   🎵 Distinct genres: $UNIQUE_GENRES"
           
