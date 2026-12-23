@@ -56,9 +56,8 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
     ###############################################################################
 
     ###############################################################################
-    # Pop and derivatives (western)
+    # Pop and derivatives
     ###############################################################################
-
     ## Mainstream pop
     'pop': ('Pop', 'Pop', 'pop'),
     'pops': ('Pop', 'Pop', 'pops'),
@@ -101,12 +100,6 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
     ## Pop rock
     'pop rock': ('Pop', 'Pop Rock', 'pop rock'),
     'pop-rock': ('Pop', 'Pop Rock', 'pop-rock'),
-    'pop rock español': ('Pop', 'Pop Rock', 'pop rock español'),
-
-    ## Latin pop
-    'pop latino': ('Pop', 'Latin Pop', 'pop latino'),
-    'latin pop': ('Pop', 'Latin Pop', 'latin pop'),
-    'pop en español': ('Pop', 'Latin Pop', 'pop en español'),
 
     ## Ballad
     'balada': ('Pop', 'Ballad', 'balada'),
@@ -114,12 +107,12 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
     'balada pop': ('Pop', 'Ballad', 'balada pop'),
 
     ## Singer-songwriter
-    'singer songwriter': ('Pop', 'Singer-Songwriter', 'singer songwriter'),
-    'singer-songwriter': ('Pop', 'Singer-Songwriter', 'singer-songwriter'),
-    'singer/songwriter': ('Pop', 'Singer-Songwriter', 'singer/songwriter'),
-    'cantautor': ('Pop', 'Singer-Songwriter', 'cantautor'),
-    'cantautora': ('Pop', 'Singer-Songwriter', 'cantautora'),
-    'cantautor pop': ('Pop', 'Singer-Songwriter', 'cantautor pop'),
+    'singer songwriter': ('Pop', 'pop', 'singer songwriter'),
+    'singer-songwriter': ('Pop', 'pop', 'singer-songwriter'),
+    'singer/songwriter': ('Pop', 'pop', 'singer/songwriter'),
+    'cantautor': ('Pop', 'pop', 'cantautor'),
+    'cantautora': ('Pop', 'pop', 'cantautora'),
+    'cantautor pop': ('Pop', 'pop', 'cantautor pop'),
 
     ## Chamber pop / Orchestral pop
     'chamber pop': ('Pop', 'Chamber Pop / Orchestral Pop', 'chamber pop'),
@@ -143,4 +136,59 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
     'hyperpop español': ('Pop', 'Hyperpop', 'hyperpop español'),
     'hyperpop coreano': ('Pop', 'Hyperpop', 'hyperpop coreano'),
     'hyperpop latino': ('Pop', 'Hyperpop', 'hyperpop latino'),
+  
+    ###############################################################################
+    # Latin Pop
+    ###############################################################################
+    ## General
+    'latin pop': ('Pop', 'Latin Pop', 'latin pop'),
+    'pop latino': ('Pop', 'Latin Pop', 'pop latino'),
+    'pop en español': ('Pop', 'Latin Pop', 'pop en español'),
+    'pop en espanol': ('Pop', 'Latin Pop', 'pop en espanol'),
+    'latin pop music': ('Pop', 'Latin Pop', 'latin pop music'),
+    'música pop latina': ('Pop', 'Latin Pop', 'música pop latina'),
+    'musica pop latina': ('Pop', 'Latin Pop', 'musica pop latina'),
+    'pop latinoamericano': ('Pop', 'Latin Pop', 'pop latinoamericano'),
+    'latin american pop': ('Pop', 'Latin Pop', 'latin american pop'),
+    'latino pop': ('Pop', 'Latin Pop', 'latino pop'),
+
+    ## Regional variants
+    'spanish pop': ('Pop', 'Latin Pop', 'spanish pop'),
+    'pop español': ('Pop', 'Latin Pop', 'pop español'),
+    'pop espanol': ('Pop', 'Latin Pop', 'pop espanol'),
+    'mexican pop': ('Pop', 'Latin Pop', 'mexican pop'),
+    'pop mexicano': ('Pop', 'Latin Pop', 'pop mexicano'),
+    'argentinian pop': ('Pop', 'Latin Pop', 'argentinian pop'),
+    'pop argentino': ('Pop', 'Latin Pop', 'pop argentino'),
+    'colombian pop': ('Pop', 'Latin Pop', 'colombian pop'),
+    'pop colombiano': ('Pop', 'Latin Pop', 'pop colombiano'),
+    'chilean pop': ('Pop', 'Latin Pop', 'chilean pop'),
+    'pop chileno': ('Pop', 'Latin Pop', 'pop chileno'),
+    'peruvian pop': ('Pop', 'Latin Pop', 'peruvian pop'),
+    'pop peruano': ('Pop', 'Latin Pop', 'pop peruano'),
+    'venezuelan pop': ('Pop', 'Latin Pop', 'venezuelan pop'),
+    'pop venezolano': ('Pop', 'Latin Pop', 'pop venezolano'),
+    'puerto rican pop': ('Pop', 'Latin Pop', 'puerto rican pop'),
+    'pop puertorriqueño': ('Pop', 'Latin Pop', 'pop puertorriqueño'),
+    'cuban pop': ('Pop', 'Latin Pop', 'cuban pop'),
+    'pop cubano': ('Pop', 'Latin Pop', 'pop cubano'),
+    'dominican pop': ('Pop', 'Latin Pop', 'dominican pop'),
+    'pop dominicano': ('Pop', 'Latin Pop', 'pop dominicano'),
+
+    ## Substyles / scenes
+    'latin ballad': ('Pop', 'Latin Pop', 'latin ballad'),
+    'balada latina': ('Pop', 'Latin Pop', 'balada latina'),
+    'balada romántica': ('Pop', 'Latin Pop', 'balada romántica'),
+    'balada romantica': ('Pop', 'Latin Pop', 'balada romantica'),
+    'latin pop ballad': ('Pop', 'Latin Pop', 'latin pop ballad'),
+    'latin teen pop': ('Pop', 'Latin Pop', 'latin teen pop'),
+    'latin dance pop': ('Pop', 'Latin Pop', 'latin dance pop'),
+    'latin pop rock': ('Pop', 'Latin Pop', 'latin pop rock'),
+    'pop rock latino': ('Pop', 'Latin Pop', 'pop rock latino'),
+    'latin indie pop': ('Pop', 'Latin Pop', 'latin indie pop'),
+    'indie pop latino': ('Pop', 'Latin Pop', 'indie pop latino'),
+    'latin alternative pop': ('Pop', 'Latin Pop', 'latin alternative pop'),
+    'latin synthpop': ('Pop', 'Latin Pop', 'latin synthpop'),
+    'synthpop latino': ('Pop', 'Latin Pop', 'synthpop latino'),
+  
 }
