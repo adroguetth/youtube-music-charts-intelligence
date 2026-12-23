@@ -187,6 +187,7 @@ MACRO_GENRES: List[str] = [
     'Sri Lankan Pop/Rock',
     'Taarab',
     'Tallava',
+    'Tango',
     'Tibetan Pop/Rock',
     'Timorese Pop/Rock',
     'Torres Strait Islander Pop/Rock',
