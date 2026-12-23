@@ -109,11 +109,44 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
     ## Heartland rock
     'heartland rock': ('Rock', 'Heartland Rock', 'heartland rock'),
 
-    ## Rock en español / Latin rock
-    'rock en español': ('Rock', 'Rock en Español / Latin Rock', 'rock en español'),
-    'rock español': ('Rock', 'Rock en Español / Latin Rock', 'rock español'),
-    'rock latino': ('Rock', 'Rock en Español / Latin Rock', 'rock latino'),
-
     ## Soft rock
     'soft rock': ('Rock', 'Soft Rock', 'soft rock'),
+  
+    ###############################################################################
+    # Rock en Español / Latin Rock
+    ###############################################################################
+    ## General
+    'rock en español': ('Rock', 'Latin Rock', 'rock en español'),
+    'rock en espanol': ('Rock', 'Latin Rock', 'rock en espanol'),
+    'rock español': ('Rock', 'Latin Rock', 'rock español'),
+    'rock espanol': ('Rock', 'Latin Rock', 'rock espanol'),
+    'rock latino': ('Rock', 'Latin Rock', 'rock latino'),
+    'latin rock': ('Rock', 'Latin Rock', 'latin rock'),
+    'rock latinoamericano': ('Rock', 'Latin Rock', 'rock latinoamericano'),
+    'latin american rock': ('Rock', 'Latin Rock', 'latin american rock'),
+    'rock en castellano': ('Rock', 'Latin Rock', 'rock en castellano'),
+    'spanish rock': ('Rock', 'Latin Rock', 'spanish rock'),
+
+    ## Regional variants (same canonical, macro Rock)
+    'rock argentino': ('Rock', 'Latin Rock', 'rock argentino'),
+    'argentinian rock': ('Rock', 'Latin Rock', 'argentinian rock'),
+    'rock nacional argentino': ('Rock', 'Latin Rock', 'rock nacional argentino'),
+    'rock mexicano': ('Rock', 'Latin Rock', 'rock mexicano'),
+    'mexican rock': ('Rock', 'Latin Rock', 'mexican rock'),
+    'rock colombiano': ('Rock', 'Latin Rock', 'rock colombiano'),
+    'colombian rock': ('Rock', 'Latin Rock', 'colombian rock'),
+    'rock chileno': ('Rock', 'Latin Rock', 'rock chileno'),
+    'chilean rock': ('Rock', 'Latin Rock', 'chilean rock'),
+    'rock peruano': ('Rock', 'Latin Rock', 'rock peruano'),
+    'peruvian rock': ('Rock', 'Latin Rock', 'peruvian rock'),
+    'rock uruguayo': ('Rock', 'Latin Rock', 'rock uruguayo'),
+    'uruguayan rock': ('Rock', 'Latin Rock', 'uruguayan rock'),
+    'rock venezolano': ('Rock', 'Latin Rock', 'rock venezolano'),
+    'venezuelan rock': ('Rock', 'Latin Rock', 'venezuelan rock'),
+    'rock ecuatoriano': ('Rock', 'Latin Rock', 'rock ecuatoriano'),
+    'ecuadorian rock': ('Rock', 'Latin Rock', 'ecuadorian rock'),
+    'rock boliviano': ('Rock', 'Latin Rock', 'rock boliviano'),
+    'bolivian rock': ('Rock', 'Latin Rock', 'bolivian rock'),
+    'rock cubano': ('Rock', 'Latin Rock', 'rock cubano'),
+    'cuban rock': ('Rock', 'Latin Rock', 'cuban rock'),  
 }
