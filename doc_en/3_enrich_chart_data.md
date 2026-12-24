@@ -1,27 +1,16 @@
 # 🎵 Script 3 — Chart Data Enrichment, Metadata Integration with Catalog Linking
 
 ![MIT License](https://img.shields.io/badge/license-MIT-9ecae1?style=flat-square&logo=open-source-initiative&logoColor=white)
-![ETL](https://img.shields.io/badge/ETL-9ecae1?style=flat-square)
-![Data Enrichment](https://img.shields.io/badge/Data-Enrichment-blue?style=flat-square)
-![Idempotent](https://img.shields.io/badge/Idempotent-fresh output-success?style=flat-square)
-![YouTube API](https://img.shields.io/badge/YouTube-Data%20API-red?style=flat-square&logo=youtube&logoColor=white)
-![Fallback](https://img.shields.io/badge/Fallback-yt--dlp%20%2F%20Selenium-orange?style=flat-square)
-![Manual Only](https://img.shields.io/badge/Execution-Manual-critical?style=flat-square)
-![No AI](https://img.shields.io/badge/AI-none-lightgrey?style=flat-square)
+![ETL](https://img.shields.io/badge/ETL-9ecae1?style=flat-square) ![Web Scraping](https://img.shields.io/badge/Web-Scraping-orange?style=flat-square) ![Data Enrichment](https://img.shields.io/badge/Data-Enrichment-blue?style=flat-square) ![No AI](https://img.shields.io/badge/AI-none-lightgrey?style=flat-square)
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-07405e?style=flat-square&logo=sqlite&logoColor=white)
-![yt-dlp](https://custom-icon-badges.demolab.com/badge/yt--dlp-FF3B30?logo=youtube&logoColor=white&style=flat-square)
-![Selenium](https://custom-icon-badges.demolab.com/badge/Selenium-4B32C3?logo=selenium&logoColor=white&style=flat-square)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-07405e?style=flat-square&logo=sqlite&logoColor=white) ![YouTube API](https://img.shields.io/badge/YouTube-Data%20API-red?style=flat-square&logo=youtube&logoColor=white) ![yt-dlp](https://img.shields.io/badge/yt--dlp-FF6F61?style=flat-square&logo=youtube&logoColor=white) ![Selenium](https://custom-icon-badges.demolab.com/badge/Selenium-4B32C3?logo=selenium&logoColor=white&style=flat-square)
+
+
 
 > **Pipeline position:** `1_download_chart` → `2_1_country_genre` → `2_2_song_catalog` → **`3_chart_enrichment`** → `4_notebooks` → `5_export`
->
-> **Execution model:** GitHub Actions, **manual execution only** (`workflow_dispatch`). The package can also be run locally from the repository root. There is **no cron trigger**; the workflow is dispatched by an operator on demand.
->
+
 > **Upstream inputs:** the latest Script 1 weekly chart database (`youtube_charts_YYYY-Www.db`) and the Script 2.2 song catalog (`build_song.db`). Both are consumed without modification.
->
-> **Documentation style:** follows `doc_en/1_download.md` (stage 1) and `doc_en/2_2.build_song_catalog.md` (stage 2.2).
->
+
 > **This stage uses no AI.** It does use optional external metadata services (YouTube Data API v3, yt-dlp, and Selenium/Chrome) behind a bounded three-layer fallback chain.
 
 > ⚠️ **Important note:** This version is designed to run **on a local POSIX host** and is also exposed through GitHub Actions as **manual execution only**. The documented runtime target is Linux/macOS. Windows has not been validated because the Selenium layer and local Chrome/ChromeDriver discovery assume POSIX command paths and tooling.
