@@ -1,4 +1,4 @@
-name: 2.1 - Update Artist Database
+name: Manual Execution - 2.1 Update Artist Database
 
 on:
   # No cron schedule for now: manual execution only (workflow_dispatch)
