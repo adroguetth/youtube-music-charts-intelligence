@@ -1,4 +1,4 @@
-name: 2.2 - Build Song Catalog
+name: Manual Execution - 2.2 Build Song Catalog
 
 on:
   # No cron schedule for now: manual execution only (workflow_dispatch)
