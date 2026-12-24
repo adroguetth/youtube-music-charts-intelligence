@@ -1,9 +1,7 @@
-name: 3 - Enrich Chart Data
+name: [Manual Execution] 3.Enrich Chart Data
 
 on:
-  schedule:
-    - cron: '00 15 * * 1'
-  
+  # No cron schedule: manual execution only (workflow_dispatch)
   workflow_dispatch:
 
 env:
