@@ -14,11 +14,10 @@ Features
 - Environment-driven proxy rotation for challenge recovery.
 - Named extraction thresholds shared by every extractor.
 - Platform-aware Chromium flags with anti-automation hardening.
-- Target-country list, table naming and per-country CSV paths.
 
 Dependencies
 ------------
-- Internal: schema (canonical columns and aliases).
+- Internal: none (leaf module).
 - External: os, re, sys, datetime, pathlib (stdlib).
 - Downstream: every other module in the package.
 
@@ -46,11 +45,6 @@ import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
-
-from . import schema
-
-CANONICAL_COLUMNS = schema.CANONICAL_COLUMNS
-COLUMN_ALIASES = schema.COLUMN_ALIASES
 
 # ============================================================================
 # ENVIRONMENT AND PLATFORM DETECTION
@@ -86,29 +80,6 @@ BROWSER_PROFILE_DIR = BASE_DIR / ".browser-profile"
 LOCK_FILE = LOGS_DIR / "youtube_charts.lock"
 
 LATEST_CSV = ARCHIVE_DIR / "latest_chart.csv"
-
-# ============================================================================
-# TARGET COUNTRIES AND TABLE LAYOUT
-# ============================================================================
-# One SQLite database per ISO week and one table per country. ``global`` is the
-# worldwide chart, not an aggregate of the country tables.
-TARGET_COUNTRIES = ("global", "us", "in", "kr", "gb", "mx")
-TABLE_PREFIX = "chart_data"
-
-_COUNTRY_ALIASES = {
-    "world": "global",
-    "worldwide": "global",
-    "global": "global",
-    "usa": "us",
-    "united states": "us",
-    "mexico": "mx",
-    "uk": "gb",
-    "united kingdom": "gb",
-    "great britain": "gb",
-    "south korea": "kr",
-    "korea": "kr",
-    "india": "in",
-}
 
 # ============================================================================
 # EXTRACTION THRESHOLDS AND RETENTION
@@ -152,6 +123,49 @@ PROXY_USERNAME = os.environ.get("YOUTUBE_CHARTS_PROXY_USER") or ""
 PROXY_PASSWORD = os.environ.get("YOUTUBE_CHARTS_PROXY_PASS") or ""
 
 # ============================================================================
+# CANONICAL SCHEMA
+# ============================================================================
+CANONICAL_COLUMNS = [
+    "Rank",
+    "Previous Rank",
+    "Track Name",
+    "Artist Names",
+    "Periods on Chart",
+    "Views",
+    "Views Raw",
+    "Growth",
+    "YouTube URL",
+]
+
+COLUMN_ALIASES = {
+    "title": "Track Name",
+    "song": "Track Name",
+    "track": "Track Name",
+    "track name": "Track Name",
+    "track_name": "Track Name",
+    "artist": "Artist Names",
+    "artists": "Artist Names",
+    "artist names": "Artist Names",
+    "artist_names": "Artist Names",
+    "rank": "Rank",
+    "position": "Rank",
+    "pos": "Rank",
+    "previous rank": "Previous Rank",
+    "previous_rank": "Previous Rank",
+    "prev rank": "Previous Rank",
+    "periods on chart": "Periods on Chart",
+    "weeks on chart": "Periods on Chart",
+    "views": "Views",
+    "view count": "Views",
+    "growth": "Growth",
+    "youtube url": "YouTube URL",
+    "url": "YouTube URL",
+    "link": "YouTube URL",
+    "video url": "YouTube URL",
+}
+
+
+# ============================================================================
 # HELPERS
 # ============================================================================
 def ensure_directories() -> None:
@@ -171,66 +185,6 @@ def ensure_directories() -> None:
     """
     for path in (OUTPUT_DIR, ARCHIVE_DIR, DATABASE_DIR, BACKUP_DIR, LOGS_DIR):
         path.mkdir(parents=True, exist_ok=True)
-
-
-def normalize_country(country: Optional[str]) -> str:
-    """Return the country code used in URLs, file names and table suffixes."""
-    text = re.sub(r"\s+", " ", str(country or "").strip().lower())
-    alias = _COUNTRY_ALIASES.get(text)
-    if alias:
-        return alias
-    compact = re.sub(r"[^a-z0-9]+", "", text)
-    return compact or "global"
-
-
-def parse_country_selection(value: Optional[str] = None) -> List[str]:
-    """Resolve a CLI country selection into an ordered, de-duplicated list.
-
-    ``None``, an empty string or ``all`` selects every target country. Values
-    may be comma/semicolon separated or space separated, and common country
-    names are accepted in addition to their two-letter codes. Multi-word names
-    must be comma-separated so they are not split into separate tokens.
-
-    Raises
-    ------
-    ValueError
-        When a token does not resolve to a target country code.
-    """
-    raw = str(value or "").strip()
-    if not raw or raw.lower() in ("all", "*"):
-        return list(TARGET_COUNTRIES)
-
-    parts = [part.strip() for part in re.split(r"[,;]+", raw) if part.strip()]
-    selection: List[str] = []
-    unknown: List[str] = []
-    for part in parts:
-        tokens = [part] if part.lower() in _COUNTRY_ALIASES else part.split()
-        for token in tokens:
-            code = normalize_country(token)
-            if code not in TARGET_COUNTRIES:
-                unknown.append(token)
-                continue
-            if code not in selection:
-                selection.append(code)
-    if unknown:
-        valid = ", ".join(TARGET_COUNTRIES)
-        raise ValueError(
-            f"unknown country selection: {', '.join(unknown)}; valid codes: {valid}"
-        )
-    return selection or list(TARGET_COUNTRIES)
-
-
-def get_table_name(country: Optional[str]) -> str:
-    """SQLite table for a country, e.g. ``chart_data_global``."""
-    return f"{TABLE_PREFIX}_{normalize_country(country)}"
-
-
-def get_country_csv(country: Optional[str]) -> Path:
-    """Per-country CSV used between the downloader and SQLite."""
-    code = normalize_country(country)
-    if code == "global":
-        return LATEST_CSV
-    return ARCHIVE_DIR / f"latest_chart_{code}.csv"
 
 
 def proxy_candidates() -> List[Optional[Dict[str, str]]]:
@@ -285,7 +239,7 @@ def get_week_identifier(date: Optional[datetime] = None) -> str:
 def get_chart_urls(chart: str = "TopSongs", country: str = "global") -> List[str]:
     """Candidate URLs for a chart, current layout first, legacy second."""
     chart = chart.strip() or "TopSongs"
-    country = normalize_country(country)
+    country = country.strip() or "global"
     return [
         f"https://charts.youtube.com/charts/{chart}/{country}",
         f"https://charts.youtube.com/charts/{chart}/{country}/weekly",
