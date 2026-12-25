@@ -6,14 +6,14 @@ to one behaviour in the pipeline and is documented for cron operators.
 
 Features
 --------
-- Chart, country list and week selection.
+- Chart, country and week selection.
 - Execution-mode switches (headed, headless, terminal, no-browser).
 - Profile lifecycle control, including the destructive ``--wipe-profile``.
 - Fallback gating: synthetic rows require ``--allow-fallback``.
 
 Dependencies
 ------------
-- Internal: config (country validation), models.enums (ChartType).
+- Internal: models.enums (ChartType).
 - External: argparse (stdlib).
 - Downstream: __main__ (parse_args).
 
@@ -37,7 +37,6 @@ from __future__ import annotations
 import argparse
 from typing import List, Optional
 
-from .config import parse_country_selection
 from .models.enums import ChartType
 
 
@@ -58,13 +57,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--country",
-        "--countries",
-        dest="country",
-        default="all",
-        help=(
-            "Chart country or comma-separated list, e.g. us,mx,gb,kr,in. "
-            "Use 'all' for the default set: global, us, in, kr, gb, mx."
-        ),
+        default="global",
+        help="Chart country, e.g. global, us, cl (default: global).",
     )
     parser.add_argument(
         "--chart",
@@ -148,28 +142,4 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    """Parse and validate the command-line arguments.
-
-    Parameters
-    ----------
-    argv : list of str or None, optional
-        Argument vector; ``None`` reads ``sys.argv[1:]``.
-
-    Returns
-    -------
-    argparse.Namespace
-        Parsed arguments with a validated country selection.
-
-    Notes
-    -----
-    An unknown country token is reported through ``parser.error`` so the
-    process exits with the standard argparse status instead of building a
-    table for an unexpected country.
-    """
-    parser = build_parser()
-    args = parser.parse_args(argv)
-    try:
-        parse_country_selection(args.country)
-    except ValueError as exc:
-        parser.error(str(exc))
-    return args
+    return build_parser().parse_args(argv)
