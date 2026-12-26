@@ -117,6 +117,7 @@ This README is **provisional** because parts of the system still need to be fini
 | Script 5 — Export | ⏳ Pending | Not implemented yet |
 | Streamlit dashboard | 🚧 In progress | 9 analyses implemented (KPIs, donut, treemap, bars, scatter, tables) |
 | Documentation `doc_en/` | ✅ Complete | One document per script (`1_download.md` to `3_enrich_chart_data.md`) |
+| Documentation `doc_es/` | ⏳ Pending | Unwritten documentation in Spanish |
 | Main README | 📄 Provisional | This file; will be replaced by the definitive version when the project closes |
 
 If you are going to continue the work, first read **`AGENTS.md`** in the root (source of truth for AI agents) and **`dashboard/AGENTS.md>`** (dashboard context).
