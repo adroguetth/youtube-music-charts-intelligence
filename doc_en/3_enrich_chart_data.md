@@ -1,7 +1,8 @@
 # 🎵 Script 3 — Chart Data Enrichment, Metadata Integration with Catalog Linking
 
-![MIT License](https://img.shields.io/badge/license-MIT-9ecae1?style=flat-square&logo=open-source-initiative&logoColor=white)
-![ETL](https://img.shields.io/badge/ETL-9ecae1?style=flat-square) ![Web Scraping](https://img.shields.io/badge/Web-Scraping-orange?style=flat-square) ![Data Enrichment](https://img.shields.io/badge/Data-Enrichment-blue?style=flat-square) ![No AI](https://img.shields.io/badge/AI-none-lightgrey?style=flat-square)
+![MIT License](https://img.shields.io/badge/license-MIT-9ecae1?style=flat-square&logo=open-source-initiative&logoColor=white) ![ETL](https://img.shields.io/badge/ETL-9ecae1?style=flat-square) 
+![Web Scraping](https://img.shields.io/badge/Web-Scraping-orange?style=flat-square) ![Data Enrichment](https://img.shields.io/badge/Data-Enrichment-blue?style=flat-square) ![No AI](https://img.shields.io/badge/AI-none-lightgrey?style=flat-square) ![GitHub Actions](https://img.shields.io/badge/GitHub-Actions-2088FF?style=flat-square&logo=github-actions&logoColor=white)
+![YouTube Charts](https://img.shields.io/badge/YouTube-Charts-FF0000?style=flat-square&logo=youtube&logoColor=white)
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-07405e?style=flat-square&logo=sqlite&logoColor=white) ![YouTube API](https://img.shields.io/badge/YouTube-Data%20API-red?style=flat-square&logo=youtube&logoColor=white) ![yt-dlp](https://img.shields.io/badge/yt--dlp-FF6F61?style=flat-square&logo=youtube&logoColor=white) ![Selenium](https://custom-icon-badges.demolab.com/badge/Selenium-4B32C3?logo=selenium&logoColor=white&style=flat-square)
 
@@ -13,14 +14,14 @@
 
 > **This stage uses no AI.** It does use optional external metadata services (YouTube Data API v3, yt-dlp, and Selenium/Chrome) behind a bounded three-layer fallback chain.
 
-> ⚠️ **Important note:** This version is designed to run **on a local POSIX host** and is also exposed through GitHub Actions as **manual execution only**. The documented runtime target is Linux/macOS. Windows has not been validated because the Selenium layer and local Chrome/ChromeDriver discovery assume POSIX command paths and tooling.
+> ⚠️ **Important note:** This script is designed to run **in GitHub Actions** (`ubuntu-latest`), triggered manually with `workflow_dispatch`. Local execution is possible for development or debugging, but it is **not the purpose of this stage** and is not the primary operating model. The code has no POSIX-only dependency and can also run locally on Windows; however, GitHub Actions is the intended environment.
 
 > **Deprecated resources:**
-> - **Code:** [3_enrich_chart_data.py](https://github.com/adroguetth/youtube-music-charts-intelligence/blob/main/scripts_deprecated/3_enrich_chart_data/3_enrich_chart_data.py)
+> - **Directory:** [scripts_deprecated/3_enrich_chart_data/](https://github.com/adroguetth/youtube-music-charts-intelligence/tree/main/scripts_deprecated/3_enrich_chart_data)
 > - **Documentation:** [README.md](https://github.com/adroguetth/youtube-music-charts-intelligence/blob/main/scripts_deprecated/3_enrich_chart_data/README.md)
-> - **Path:** [scripts_deprecated/3_enrich_chart_data/](https://github.com/adroguetth/youtube-music-charts-intelligence/tree/main/scripts_deprecated/3_enrich_chart_data)
+> - **Monolithic script:** [3_enrich_chart_data.py](https://github.com/adroguetth/youtube-music-charts-intelligence/blob/main/scripts_deprecated/3_enrich_chart_data/3_enrich_chart_data.py)
 
-> **Local checkout note:** this checkout contains the earlier monolithic copy under `scripts/deprecated/3_enrich_chart_data/` instead of `scripts_deprecated/`. The GitHub links above point to the deprecated tree published in the repository. Where the old README and the current code disagree, **the code wins**.
+> Where the deprecated README and the current code disagree, **the code wins**.
 
 ---
 
@@ -133,7 +134,7 @@ Examples of output names:
 - It does **not** download video/audio streams. yt-dlp is used in metadata-only mode (`skip_download=True`).
 - It does **not** iterate over historical weeks. It enriches **only the single latest matching chart database** per run.
 - It does **not** preserve every Script 1 chart column. The output schema maps six chart fields (`Rank`, `Artist Names`, `Track Name`, `YouTube URL`, `Periods on Chart`, `Views`) and drops the rest (`Previous Rank`, `Views Raw`, `Growth`, `download_date`, `download_time`, `week_id`, `timestamp`, `is_synthetic`).
-- It does **not** enforce a persistent cross-run cache, per-artist breakdown, retry/backoff policy, or Windows compatibility.
+- It does **not** enforce a persistent cross-run cache, per-artist breakdown, or retry/backoff policy. It is intended to run in GitHub Actions; local runs are optional and not the primary purpose.
 - It does **not** run on a schedule. The GitHub Actions workflow has no `schedule`/`cron` trigger.
 
 ### Architecture at a glance
@@ -210,7 +211,7 @@ This document is written for a data engineer or operator who needs to **run, deb
 
 ## 🆕 Changes since Previous Version
 
-This document describes the **new Script 3 package** in `scripts/3_enrich_chart_data/`. The comparison baseline is the deprecated monolithic script at `scripts_deprecated/3_enrich_chart_data/3_enrich_chart_data.py` and its README (reference: [`scripts_deprecated/3_enrich_chart_data/README.md`](https://github.com/adroguetth/youtube-music-charts-intelligence/blob/main/scripts_deprecated/3_enrich_chart_data/README.md)). The repository keeps the earlier monolithic script locally at `scripts/deprecated/3_enrich_chart_data/3_enrich_chart_data.py`; where the deprecated README and the new code differ, **the code wins**.
+This document describes the **new Script 3 package** in `scripts/3_enrich_chart_data/`. The comparison baseline is the deprecated resources published under [`scripts_deprecated/3_enrich_chart_data/`](https://github.com/adroguetth/youtube-music-charts-intelligence/tree/main/scripts_deprecated/3_enrich_chart_data): the [README.md](https://github.com/adroguetth/youtube-music-charts-intelligence/blob/main/scripts_deprecated/3_enrich_chart_data/README.md) and the monolithic [3_enrich_chart_data.py](https://github.com/adroguetth/youtube-music-charts-intelligence/blob/main/scripts_deprecated/3_enrich_chart_data/3_enrich_chart_data.py). Where the deprecated README and the new code differ, **the code wins**.
 
 The current package contains **37 Python files** and **4,361 physical lines**. Every module is below the 300-line limit; the largest is `storage/output_repository.py` at 270 lines, followed by `metadata/detector.py` at 255 and `storage/catalog_repository.py` at 233. The deprecated implementation concentrated discovery, catalog reading, metadata extraction, SQLite writes, and CLI handling in one script, which made failures hard to isolate and metadata layers impossible to test independently.
 
@@ -282,7 +283,7 @@ The package was audited and hardened before this document was written. The behav
 ### Items checked against the code
 
 - **Implemented:** three-layer fallback chain; in-memory cache keyed by `video_id` (successes and failures); per-source output tables (`chart_data` → `enriched_songs_legacy`, `chart_data_<country>` → `enriched_songs_<country>`); catalog columns `genre` and `genre_scene`; legacy catalog fallback via `PRAGMA table_info`; secret redaction in errors; URL allowlisting and canonicalization; bounded timeouts for pip/network/driver; lazy Selenium; manual-only workflow; idempotent table creation with stale-table cleanup; atomic output promotion via temp file + `os.replace()`; cursor/connection/WebDriver cleanup on failure.
-- **Not implemented (documented as limitations):** persistent cross-run metadata cache; per-artist table; real YouTube API calls during verification (stubs/mocks used instead); Windows support; SQLite `PRAGMA foreign_keys=ON`; workflow final-report SQL updated for per-source tables; workflow artifact log path created by the script; repository test suite.
+- **Not implemented (documented as limitations):** persistent cross-run metadata cache; per-artist table; real YouTube API calls during verification (stubs/mocks used instead); SQLite `PRAGMA foreign_keys=ON`; workflow final-report SQL updated for per-source tables; workflow artifact log path created by the script; repository test suite.
 - **Checked and corrected in this document:** the output schema has **28 columns**, not 31; the source chart connection is not opened with SQLite `mode=ro` (it is a normal connection used read-only); the summary reopen uses a normal connection with `SELECT`-only queries; the package has **37 Python files / 4,361 lines**, not 28 files; the workflow's final report still queries the legacy `enriched_songs` table and therefore reports `N/A` for the current per-source layout.
 
 ---
@@ -338,7 +339,7 @@ The package was audited and hardened before this document was written. The behav
 - **Rank deduplication** — `ChartInputRepository` keeps the first rowid per `Rank` within each source table, then sorts by numeric rank with a tolerant sort key (invalid/NULL ranks last).
 - **Input validation** — discovered chart tables must contain `Rank`, `Artist Names`, `Track Name`, and `YouTube URL`; a missing column raises a clear error before any metadata call.
 - **Cleanup guarantees** — cursors use `contextlib.closing()`; `ChartInputRepository` closes its connection in `__exit__` even on errors; `OutputRepository.__exit__` commits on success and aborts on exception; the Selenium extractor quits the WebDriver in a `finally` block; `create_driver()` quits the driver if post-creation setup fails.
-- **Local-first API-key prompt** — without `YOUTUBE_API_KEY` and outside GitHub Actions, `main()` warns that Layers 2 and 3 will be used. On an interactive TTY it asks `Continue anyway? (y/n):`; `n` cancels with exit code `0`. Non-TTY stdin and `EOFError` continue automatically. In GitHub Actions the prompt is skipped entirely.
+- **API-key prompt (local runs only)** — without `YOUTUBE_API_KEY` and outside GitHub Actions, `main()` warns that Layers 2 and 3 will be used. On an interactive TTY it asks `Continue anyway? (y/n):`; `n` cancels with exit code `0`. Non-TTY stdin and `EOFError` continue automatically. In GitHub Actions the prompt is skipped entirely.
 - **No mutation of inputs** — Script 3 never deletes, updates, or creates tables in the chart DB or the catalog DB. Re-running the same week only replaces the Script 3 output file.
 - **No AI or LLM dependency** — the only external services are YouTube Data API, yt-dlp's YouTube requests, and the YouTube watch page loaded by Chrome.
 - **Deterministic output format** — the output column order is fixed by `ENRICHED_COLUMNS`; inserts always use `ENRICHED_INSERT_COLUMNS`; table naming and indexes are generated from schema constants.
@@ -2930,7 +2931,7 @@ def get_user_agent() -> str:
 - Linux/macOS probe the installed Google Chrome version with a 2-second timeout; failures are swallowed.
 - The UA platform string is always `Windows NT 10.0; Win64; x64`, even when the browser runs on Linux/macOS. Only the Chrome major version is adapted. That is intentional spoofing, not an OS detection bug.
 - Falls back to Chrome major version `126` when probing fails or on other platforms.
-- On Windows the probe is skipped and the fallback version is used (though the package targets POSIX).
+- On Windows the Chrome-version probe is skipped and the fallback version is used. This does not prevent local Windows execution; GitHub Actions (`ubuntu-latest`) remains the intended environment.
 
 ##### `parse_duration_text(text)`
 
@@ -4540,7 +4541,7 @@ on:
   workflow_dispatch:
 ```
 
-This stage is executed on demand; there is no automatic trigger from `push`, `pull_request`, or `schedule`. The Python package can also be run locally with the same module command.
+This stage is executed on demand; there is no automatic trigger from `push`, `pull_request`, or `schedule`. **GitHub Actions is the primary execution environment.** The Python package can also be run locally with the same module command for development or debugging, but local execution is optional and not the purpose of this stage.
 
 ### How to run it in GitHub Actions
 
@@ -4568,7 +4569,7 @@ gh run watch <run-id>
 
 > **Note:** There is no automatic trigger on `git push` for this workflow. Changes to the script do not trigger it automatically; run it manually to test changes or produce a new week.
 
-### How to run it locally
+### Optional: how to run it locally (development/debugging only)
 
 1. **Activate the environment and set the working directory:**
 
@@ -4777,7 +4778,8 @@ tempfile, dataclasses, typing, datetime, subprocess, threading, time, platform
 
 | Requirement | Why | Notes |
 | :--- | :--- | :--- |
-| Linux or macOS (POSIX) | Selenium/Chrome paths and documented runtime assumptions | Windows not validated |
+| GitHub Actions `ubuntu-latest` | Primary execution environment (CI/CD) | Workflow targets this runner; local execution is secondary |
+| Linux, macOS, or Windows (optional local run) | Development/debugging only | No POSIX-only dependency; local Windows can run, though CI is the intended environment |
 | Python 3.10+ (3.12 recommended) | Modern type syntax (`int | None`, `dict[str, dict]`) | Workflow pins 3.12 |
 | pip and venv | Install dependencies and optional runtime auto-installs | Use a virtual environment |
 | Network access | API, yt-dlp, Chrome/ChromeDriver downloads, watch pages | Offline runs fail metadata layers and mark errors |
@@ -5683,7 +5685,7 @@ No. Layers 2 (yt-dlp) and 3 (Selenium) work without one. The key enables Layer 1
 
 ### Can Script 3 run on Windows?
 
-It is documented for Linux/macOS. Windows is not validated because Selenium/Chrome tooling and local Chrome paths assume POSIX behavior. Python code is mostly portable, but treat Windows as unsupported unless you test and adapt the Selenium layer.
+Yes, locally. The script is designed primarily for GitHub Actions (`ubuntu-latest`), where it is supposed to run, but the Python package has no POSIX-only dependency and can run locally on Windows as well. On Windows the Chrome-version probe is skipped and the user-agent falls back to a default Chrome version; local execution is still possible, just not the intended purpose of this stage.
 
 ### Does it modify the source chart DB or catalog?
 
@@ -5793,7 +5795,7 @@ No. It uses YouTube Data API, yt-dlp, and Selenium for metadata; no LLM or AI se
 16. **No CI output assertions.** Step 7 lists files but does not fail on missing output or zero rows; summary success prints even for zero songs.
 17. **Uncaught phase errors.** Only Phase 1 and Phase 6 are translated to return `1`; other phase exceptions surface as tracebacks (non-zero via CLI, but programmatic callers must handle them).
 18. **No repository test suite.** Verification is manual inline scripts/stubs; there is no checked-in pytest suite or CI test job.
-19. **Windows unsupported/unvalidated; no schema/versioning field in output** to let consumers detect schema changes automatically.
+19. **Primary target is GitHub Actions; local execution is optional** (including Windows, which works locally but is not the intended operating model). There is no schema/versioning field in output to let consumers detect schema changes automatically.
 20. **`googleapiclient` not auto-installed**, unlike `isodate`/`yt-dlp`/Selenium; a missing API client downgrades to a Layer 1 exception per song.
 
 ### Future improvements
