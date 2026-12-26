@@ -5,6 +5,8 @@
 ![Data Ingestion](https://img.shields.io/badge/Data-Ingestion-blue?style=flat-square)
 ![Web Scraping](https://img.shields.io/badge/Web-Scraping-orange?style=flat-square)
 ![Local Only](https://img.shields.io/badge/Local-Only-critical?style=flat-square)
+![No AI](https://img.shields.io/badge/AI-none-lightgrey?style=flat-square)
+![No Secrets](https://img.shields.io/badge/Secrets-none-lightgrey?style=flat-square)
 ![YouTube Charts](https://img.shields.io/badge/YouTube-Charts-FF0000?style=flat-square&logo=youtube&logoColor=white)
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
