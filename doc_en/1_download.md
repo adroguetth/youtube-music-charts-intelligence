@@ -2685,14 +2685,14 @@ The code is MIT, but the data belongs to YouTube and the rights holders. Publish
 
 ### License
 
-This project is licensed under the **MIT License**.
+MIT License. See the repository's [`LICENSE`](https://github.com/adroguetth/youtube-music-charts-intelligence/blob/main/LICENSE) file.
 
 ### Author
 
-- **Name:** Alfonso Droguett
-- 🔗 **LinkedIn:** [Alfonso Droguett](https://www.linkedin.com/in/adroguetth/)
-- 🌐 **Web portfolio:** [adroguett-portfolio.cl](https://www.adroguett-portfolio.cl/)
-- 📧 **Email:** adroguett.consultor@gmail.com
+**Alfonso Droguett**
+
+- Repository: [adroguetth/youtube-music-charts-intelligence](https://github.com/adroguetth/youtube-music-charts-intelligence)
+- Email: [adroguett.consultor@gmail.com](mailto:adroguett.consultor@gmail.com)
 
 ### External data sources
 
