@@ -14,8 +14,7 @@ fallback cascade:
    - GPT-6 Luna via OpenAI (first AI fallback).
    - DeepSeek (second AI fallback).
    - Gemma 4 via Google AI (third AI fallback, Google Search grounding).
-   - Muse Spark / Meta (fourth AI fallback, deep reasoning).
-   - GPT-OSS via Groq (fifth AI fallback; waits 10s for the free quota).
+   - GPT-OSS via Groq (fourth AI fallback; waits 10s for the free quota).
    - Qwen via Groq (final AI fallback; waits 10s for the free quota).
 
 This package is designed to be imported by the main orchestration script
@@ -50,8 +49,8 @@ Requirements
 - Python 3.7+
 - Environment variables for AI fallbacks (`GROQ_API_KEY`,
   `OPENAI_API_KEY`/`OPENAI_MODEL_ID`, `DEEPSEEK_API_KEY`,
-  `META_API_KEY`) must be set for those fallbacks to activate; the
-  pipeline degrades gracefully when they are absent.
+  `GOOGLE_API_KEY`/`GEMMA_MODEL_ID`) must be set for those fallbacks to
+  activate; the pipeline degrades gracefully when they are absent.
 - Network access to `musicbrainz.org`, `wikidata.org`, and `wikipedia.org`.
 
 Notes
