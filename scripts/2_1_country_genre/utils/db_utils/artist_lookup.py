@@ -25,7 +25,7 @@ Email: adroguett.consultor@gmail.com
 """
 
 import sqlite3
-from typing import List, Optional, Tuple
+from typing import Optional, Tuple
 
 from ... import config
 from ...config import logger
@@ -102,7 +102,7 @@ def find_artist_row(
     return None
 
 
-def get_artists_by_macro_genre(macro_genre: str) -> List[str]:
+def get_artists_by_macro_genre(macro_genre: str) -> list[str]:
     """
     Return the stored artist names matching a macro-genre exactly.
 
@@ -122,8 +122,8 @@ def get_artists_by_macro_genre(macro_genre: str) -> List[str]:
     -----
     - The comparison is an equality match, not a substring match, so
       `"Pop"` does not include `"K-Pop/K-Rock"` or `"Indian Pop"`.
-    - Kept for optional filtered scans; the current test mode uses
-      `get_first_artists()` instead.
+    - Kept for optional filtered scans; the pipeline itself always scans
+      every chart table in the latest chart database.
     """
     if not macro_genre:
         return []
@@ -137,46 +137,6 @@ def get_artists_by_macro_genre(macro_genre: str) -> List[str]:
             "AND lower(trim(macro_genre)) = lower(trim(?)) "
             "ORDER BY name",
             (macro_genre,),
-        )
-        names = [row[0] for row in cursor.fetchall()]
-        conn.close()
-        return names
-    except Exception as exc:
-        logger.debug(f"Database query error: {exc}")
-        return []
-
-
-def get_first_artists(limit: int) -> List[str]:
-    """
-    Return the first `limit` artist names in insertion order.
-
-    Parameters
-    ----------
-    limit : int
-        Maximum number of rows to return. A value <= 0 returns an empty
-        list.
-
-    Returns
-    -------
-    list of str
-        Artist names ordered by `rowid` (the order in which they were
-        inserted), or an empty list when the database cannot be read.
-
-    Notes
-    -----
-    Used by the temporary test scan controlled by
-    `config.TEST_ONLY_FIRST_N_ARTISTS`.
-    """
-    if limit <= 0:
-        return []
-
-    try:
-        conn = sqlite3.connect(str(config.ARTIST_DB_PATH))
-        cursor = conn.cursor()
-        cursor.execute(
-            f"SELECT name FROM {_ARTIST_TABLE_NAME} "
-            "ORDER BY rowid LIMIT ?",
-            (limit,),
         )
         names = [row[0] for row in cursor.fetchall()]
         conn.close()
