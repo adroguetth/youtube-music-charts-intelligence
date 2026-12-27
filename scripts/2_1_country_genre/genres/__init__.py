@@ -4,7 +4,7 @@ Genres - Canonical Genre Normalization Package
 Canonical mapping of raw genre strings from external sources to standardized
 `(macro_genre, canonical_genre, original_variant)` tuples. This package is the
 authoritative normalization surface for the genre detection pipeline: any raw
-genre label resolved by MusicBrainz, Wikidata, Wikipedia, GPT-OSS, OpenAI, Qwen,
+genre label resolved by MusicBrainz, Wikidata, Wikipedia, GPT-OSS, OpenAI,
 DeepSeek, or Gemma 4 must pass through `GENRE_MAPPINGS` to reach a
 canonical genre and its derived macro-genre.
 
