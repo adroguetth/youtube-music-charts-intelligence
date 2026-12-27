@@ -35,8 +35,6 @@ from ..utils.db_utils import (
     count_artists_in_database,
     create_database,
     get_artists_by_chart_table,
-    get_first_artists,
-    get_first_chart_artists,
     get_latest_chart_database,
     insert_artist,
     merge_duplicate_artists,
@@ -59,48 +57,18 @@ def main() -> None:
     # Ensure the artist table exists (and migrate it when needed).
     create_database()
 
-    if config.TEST_ONLY_FIRST_N_ARTISTS:
-        # Test scan: read the latest chart database (the same source as a
-        # normal run) and process only its first N artists. This keeps
-        # working on a fresh runner where the artist database does not exist
-        # yet: the schema was just created above and the selected artists
-        # are inserted as they are resolved.
-        limit = config.TEST_ONLY_FIRST_N_ARTISTS
-        logger.info(
-            f"🧪 TEST MODE: only the first {limit} artists will be scanned"
-        )
-        # Repair legacy labels even in test mode, so a previously stored
-        # non-genre (for example `Languages As Genres`) is corrected before
-        # completeness checks would skip the artist.
-        clean_invalid_artist_genres()
-        chart_db = get_latest_chart_database()
-        artists_by_table = (
-            get_first_chart_artists(chart_db, limit) if chart_db else {}
-        )
-        if not any(artists_by_table.values()):
-            # Fallback: no chart source available, use the existing artist
-            # table so a previously built database can still be completed.
-            logger.warning(
-                "⚠️ No artists found in the latest chart database; "
-                "falling back to the existing artist table."
-            )
-            test_artists = set(get_first_artists(limit))
-            artists_by_table = {
-                f"artist_db[first {limit}]": test_artists
-            }
-    else:
-        # Normal mode: repair stored labels and merge artist variants before
-        # reading the latest chart database.
-        clean_invalid_artist_genres()
-        merge_duplicate_artists()
+    # Full scan: repair stored labels and merge artist variants before
+    # reading every chart table in the latest chart database end to end.
+    clean_invalid_artist_genres()
+    merge_duplicate_artists()
 
-        chart_db = get_latest_chart_database()
-        if not chart_db:
-            logger.error("❌ Could not obtain chart database. Aborting.")
-            sys.exit(1)
+    chart_db = get_latest_chart_database()
+    if not chart_db:
+        logger.error("❌ Could not obtain chart database. Aborting.")
+        sys.exit(1)
 
-        # Enumerate artists per chart table (global + every country chart).
-        artists_by_table = get_artists_by_chart_table(chart_db)
+    # Enumerate artists per chart table (global + every country chart).
+    artists_by_table = get_artists_by_chart_table(chart_db)
 
     if not artists_by_table or not any(artists_by_table.values()):
         logger.error("❌ No artists found in the selected source.")
@@ -110,12 +78,7 @@ def main() -> None:
     for table_artists in artists_by_table.values():
         all_artists.update(table_artists)
 
-    use_exact_identity = bool(config.TEST_ONLY_FIRST_N_ARTISTS)
-    total_unique = (
-        len(all_artists)
-        if use_exact_identity
-        else len({artist_key(artist) for artist in all_artists})
-    )
+    total_unique = len({artist_key(artist) for artist in all_artists})
     logger.info(
         f"🎯 {total_unique} unique artists across "
         f"{len(artists_by_table)} chart table(s)\n"
@@ -153,9 +116,8 @@ def main() -> None:
 
         for artist in sorted(table_artists):
             # --- In-run deduplication across country tables ---
-            # The test scan iterates unique primary keys already, so it uses
-            # the exact name; normal runs merge spelling variants by key.
-            identity = artist if use_exact_identity else artist_key(artist)
+            # Merge spelling variants by normalized artist key.
+            identity = artist_key(artist)
             if identity in seen_in_run:
                 duplicates_skipped += 1
                 table_duplicates += 1
