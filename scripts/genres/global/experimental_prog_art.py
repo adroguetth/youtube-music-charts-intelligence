@@ -70,11 +70,9 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
     'vanguardia': ('Experimental/Prog/Art', 'Avant-Garde', 'vanguardia'),
     'avant prog': ('Experimental/Prog/Art', 'Avant-Garde', 'avant prog'),
     'avant-prog': ('Experimental/Prog/Art', 'Avant-Garde', 'avant-prog'),
-    'experimental rock': ('Experimental/Prog/Art', 'Avant-Garde', 'experimental rock'),
     'experimental pop': ('Experimental/Prog/Art', 'Avant-Garde', 'experimental pop'),
     'avant pop': ('Experimental/Prog/Art', 'Avant-Garde', 'avant pop'),
     'avant-pop': ('Experimental/Prog/Art', 'Avant-Garde', 'avant-pop'),
-    'experimental pop': ('Experimental/Prog/Art', 'Avant-Garde', 'experimental pop'),
 
     ## Avant-garde Metal
     'avant-garde metal': ('Experimental/Prog/Art', 'Avant-garde Metal', 'avant-garde metal'),
