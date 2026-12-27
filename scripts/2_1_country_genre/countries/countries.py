@@ -5,7 +5,7 @@ Canonical mapping of country names, cities, demonyms, regional variants, and
 common misspellings to normalized country names. Used as the authoritative
 lookup table for validating and normalizing location data returned by
 external APIs (MusicBrainz, Wikidata, Wikipedia) and AI fallbacks
-(DeepSeek, Groq, Muse Spark).
+(DeepSeek, Groq).
 
 The dictionary is structured as a two-level mapping and is consumed by
 `country_utils.validate_and_normalize_country()`, which performs the
