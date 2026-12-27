@@ -52,11 +52,9 @@ from .artist_extraction import (
     get_artists_by_chart_table,
     get_artists_from_chart_db,
 )
-from .chart_first_artists import get_first_chart_artists
 from .artist_lookup import (
     find_artist_row,
     get_artists_by_macro_genre,
-    get_first_artists,
 )
 from .artist_records import (
     artist_in_database,
@@ -85,12 +83,10 @@ __all__ = [
     "count_artists_in_database",
     "find_artist_row",
     "get_artists_by_macro_genre",
-    "get_first_artists",
     "merge_duplicate_artists",
     "clean_invalid_artist_genres",
     "get_latest_chart_database",
     "get_chart_tables",
     "get_artists_by_chart_table",
     "get_artists_from_chart_db",
-    "get_first_chart_artists",
 ]
