@@ -5,7 +5,7 @@ Utility module for validating and normalizing raw country strings (names,
 cities, demonyms, regional variants) to canonical country names. It is the
 single entry point for country normalization across the pipeline: every
 external source (MusicBrainz, Wikidata, Wikipedia) and every AI fallback
-(DeepSeek, Groq, Muse Spark) routes its country output through
+(DeepSeek, Groq) routes its country output through
 `validate_and_normalize_country()` before persisting or using it.
 
 The canonicalization relies on two data structures from
