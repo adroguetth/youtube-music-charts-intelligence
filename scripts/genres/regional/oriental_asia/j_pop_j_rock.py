@@ -228,8 +228,6 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
     'enka music': ('J-Pop/J-Rock', 'Enka', 'enka music'),
     '演歌': ('J-Pop/J-Rock', 'Enka', '演歌'),            # japonés (kanji)
     'えんか': ('J-Pop/J-Rock', 'Enka', 'えんか'),          # japonés (hiragana)
-    'kayōkyoku': ('J-Pop/J-Rock', 'Enka', 'kayōkyoku'),  # género relacionado
-    'kayokyoku': ('J-Pop/J-Rock', 'Enka', 'kayokyoku'),
     'enka clásico': ('J-Pop/J-Rock', 'Enka', 'enka clásico'),
     'enka moderno': ('J-Pop/J-Rock', 'Enka', 'enka moderno'),
 }
