@@ -1,6 +1,6 @@
 # 🎵 YouTube Music Charts Intelligence
 
-> **Project status:** under active development. This README is **provisional**: the dashboard and several pipeline scripts still have parts to finish. It will be updated as the pending modules are completed.
+> **Project status:** under active development. This README is a **draft in construction**: several scripts are still being tested or are not yet operational. Content will change as the project progresses.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-9ecae1?style=flat-square&logo=open-source-initiative&logoColor=white)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
@@ -16,11 +16,11 @@
 - [General Description](#-general-description)
 - [Position in the Pipeline](#-position-in-the-pipeline)
 - [Repository Structure](#-repository-structure)
-- [Current Status (Provisional)](#-current-status-provisional)
+- [Current Status (Draft in Construction)](#-current-status-draft-in-construction)
 - [Quick Installation](#-quick-installation)
 - [How to Run the Pipeline](#-how-to-run-the-pipeline)
 - [Dashboard (Streamlit)](#-dashboard-streamlit)
-- [Documentation per Script](#-documentation-per-script)
+- [Documentation](#-documentation)
 - [License](#-license)
 - [Contributing](#-contributing)
 
@@ -53,14 +53,15 @@ The entire flow is designed to be **idempotent**: re-running a stage does not du
 
 | Stage | Script | Purpose | Status |
 | :--- | :--- | :--- | :--- |
-| **1** | `scripts/1_download_chart` | Download weekly charts from YouTube and save to SQLite + CSV | ✅ Functional |
-| **2.1** | `scripts/2_1_country_genre` | Resolve country, canonical genre, and macro-genre per artist | ✅ Functional |
-| **2.2** | `scripts/2_2_song_catalog` | Build the idempotent artist → song catalog | ✅ Functional |
-| **3** | `scripts/3_enrich_chart_data` | Enrich each chart row with video metadata | 🚧 In progress |
-| **4** | `scripts/4_report_generator` | Generate reports and notebooks | ⏳ Pending |
-| **5** | `scripts/5_export` | Export and publish final artifacts | ⏳ Pending |
+| **1** | `scripts/1_download_chart` | Download weekly charts from YouTube and save to SQLite + CSV | 🧪 Testing |
+| **2.1** | `scripts/2_1_country_genre` | Resolve country, canonical genre, and macro-genre per artist | ✅ Full / Production |
+| **2.2** | `scripts/2_2_song_catalog` | Build the idempotent artist → song catalog | 🧪 Testing |
+| **3** | `scripts/3_enrich_chart_data` | Enrich each chart row with video metadata | 🧪 Testing |
+| **4** | `scripts/4_report_generator` | Generate reports and notebooks | ❌ Not operational |
+| **5** | `scripts/5_export` | Export and publish final artifacts | ❌ Not operational |
 
-> Stages 4 and 5 are not yet documented or implemented in this provisional version.
+> Script 2.1 is no longer in test mode: it runs in full production mode.  
+> Scripts 4 and 5 are not yet operational.
 
 ---
 
@@ -68,7 +69,7 @@ The entire flow is designed to be **idempotent**: re-running a stage does not du
 
 ```text
 youtube-music-charts-intelligence-main/
-├── README.md                      # This file (provisional)
+├── README.md                      # This file (draft in construction)
 ├── LICENSE
 ├── requirements.txt               # Python project dependencies
 ├── AGENTS.md                      # Context for AI agents (source of truth)
@@ -78,8 +79,8 @@ youtube-music-charts-intelligence-main/
 │   ├── 2_1_country_genre/         # Script 2.1: country, genre, and macro-genre per artist
 │   ├── 2_2_song_catalog/          # Script 2.2: idempotent artist → song catalog
 │   ├── 3_enrich_chart_data/       # Script 3: video metadata enrichment
-│   ├── 4_report_generator/        # Script 4: reports and notebooks (pending)
-│   ├── 5_export/                  # Script 5: final export (pending)
+│   ├── 4_report_generator/        # Script 4: reports and notebooks (not operational)
+│   ├── 5_export/                  # Script 5: final export (not operational)
 │   ├── genres/                    # Shared music genre taxonomy
 │   ├── deprecated/                # Previously published obsolete code
 │   └── obsolete_scripts/          # Historical implementations for reference
@@ -103,22 +104,22 @@ youtube-music-charts-intelligence-main/
 
 ---
 
-## ⚠️ Current Status (Provisional)
+## ⚠️ Current Status (Draft in Construction)
 
-This README is **provisional** because parts of the system still need to be finished:
+This README is a **draft in construction**. The following table reflects the current operational state:
 
 | Component | Status | Notes |
 | :--- | :--- | :--- |
-| Script 1 — Chart download | ✅ Complete | Headed download, persistent profile, anti-bot, SQLite per week |
-| Script 2.1 — Countries and genres | ✅ Complete | Cascade resolution, cumulative database, idempotent |
-| Script 2.2 — Song catalog | ✅ Complete | Artist → song catalog, row repair, versioning |
-| Script 3 — Enrichment | 🚧 In progress | Documented in `doc_en/3_enrich_chart_data.md`; some parts pending closure |
-| Script 4 — Reports | ⏳ Pending | Not implemented yet |
-| Script 5 — Export | ⏳ Pending | Not implemented yet |
-| Streamlit dashboard | 🚧 In progress | 9 analyses implemented (KPIs, donut, treemap, bars, scatter, tables) |
-| Documentation `doc_en/` | ✅ Complete | One document per script (`1_download.md` to `3_enrich_chart_data.md`) |
-| Documentation `doc_es/` | ⏳ Pending | Unwritten documentation in Spanish |
-| Main README | 📄 Provisional | This file; will be replaced by the definitive version when the project closes |
+| Script 1 — Chart download | 🧪 Testing | Under active testing |
+| Script 2.1 — Countries and genres | ✅ Full | Production mode; no longer limited to a test subset |
+| Script 2.2 — Song catalog | 🧪 Testing | Idempotent artist → song catalog under validation |
+| Script 3 — Enrichment | 🧪 Testing | Video metadata enrichment under validation |
+| Script 4 — Reports | ❌ Not operational | Not implemented yet |
+| Script 5 — Export | ❌ Not operational | Not implemented yet |
+| Streamlit dashboard | 🚧 In progress | 9 analyses implemented; visual adjustments pending |
+| Documentation `doc_en/` | 📄 Subject to change | English docs may be revised |
+| Documentation `doc_es/` | ❌ Not available | Spanish documentation not available / not updated |
+| Main README | 📄 Draft | This file; will be replaced when the project stabilizes |
 
 If you are going to continue the work, first read **`AGENTS.md`** in the root (source of truth for AI agents) and **`dashboard/AGENTS.md>`** (dashboard context).
 
@@ -164,27 +165,31 @@ python -m scripts.1_download_chart --terminal --use-chrome --country us
 python -m scripts.1_download_chart --terminal --use-chrome --force
 ```
 
-### Script 2.1 — Countries and genres per artist (GitHub Actions or local)
+### Script 2.1 — Countries and genres per artist (full production mode)
 
 ```bash
 python -m scripts.2_1_country_genre
 ```
 
-> ⚠️ In this checkout, `config.TEST_ONLY_FIRST_N_ARTISTS` may be limited (test mode). Set it to `None` for a full production run.
+> Script 2.1 now runs in **full production mode**. It is no longer limited to a test subset of artists.
 
-### Script 2.2 — Song catalog
+### Script 2.2 — Song catalog (testing)
 
 ```bash
 python -m scripts.2_2_song_catalog
 ```
 
-### Script 3 — Video metadata enrichment
+### Script 3 — Video metadata enrichment (testing)
 
 ```bash
 python -m scripts.3_enrich_chart_data
 ```
 
 > Designed primarily to run in GitHub Actions (`workflow_dispatch`). Local execution is possible for development but is not the primary operating model.
+
+### Scripts 4 and 5
+
+Not operational yet.
 
 ### Dashboard (Streamlit)
 
@@ -220,9 +225,14 @@ The dashboard lives in `dashboard/` and offers:
 
 ---
 
-## 📚 Documentation per Script
+## 📚 Documentation
 
-Each stage has its own detailed document in `doc_en/`:
+| Language | Path | Status |
+| :--- | :--- | :--- |
+| English | `doc_en/` | 📄 Subject to change |
+| Spanish | `doc_es/` | ❌ Not available / not updated |
+
+Each implemented stage has its own detailed document in `doc_en/`:
 
 | Document | Script | Description |
 | :--- | :--- | :--- |
@@ -231,7 +241,7 @@ Each stage has its own detailed document in `doc_en/`:
 | `doc_en/2_2.song_catalog.md` | 2.2 | Idempotent artist → song catalog |
 | `doc_en/3_enrich_chart_data.md` | 3 | Video metadata enrichment |
 
-> All follow the same style: badges, pipeline position, data model, flow diagram, execution, environment variables, troubleshooting, and FAQ.
+> All documents follow the same style: badges, pipeline position, data model, flow diagram, execution, environment variables, troubleshooting, and FAQ. Content may change as the project evolves.
 
 ---
 
@@ -251,4 +261,4 @@ This project is under the **MIT License**. See the `LICENSE` file for more detai
 
 ---
 
-> **Important note:** this README is **provisional**. It will be replaced by a definitive version once Script 3 (closure), Scripts 4 and 5 are completed, and pending dashboard details are adjusted.
+> **Important note:** this README is a **draft in construction**. It will be replaced by a definitive version once the scripts reach stable status and the documentation is finalized.
