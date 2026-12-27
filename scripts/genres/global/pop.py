@@ -103,7 +103,6 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
 
     ## Ballad
     'balada': ('Pop', 'Ballad', 'balada'),
-    'balada romántica': ('Pop', 'Ballad', 'balada romántica'),
     'balada pop': ('Pop', 'Ballad', 'balada pop'),
 
     ## Singer-songwriter
