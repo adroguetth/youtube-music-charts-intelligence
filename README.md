@@ -79,9 +79,8 @@ youtube-music-charts-intelligence-main/
 │   ├── 3_enrich_chart_data/       # Script 3: video metadata enrichment
 │   ├── 4_report_generator/        # Script 4: reports and notebooks (not operational)
 │   ├── 5_export/                  # Script 5: final export (not operational)
-│   ├── genres/                    # Shared music genre taxonomy (under review)
-│   ├── deprecated/                # Previously published obsolete code
-│   └── obsolete_scripts/          # Historical implementations for reference
+│   └── genres/                    # Shared music genre taxonomy (under review)
+├── scripts_deprecated/            # Previously published obsolete code
 ├── dashboard/                     # Streamlit dashboard (KPIs, charts, tables)
 │   ├── app.py                     # Dashboard entry point
 │   ├── components/                # Cards, KPIs, charts, tables, theme
