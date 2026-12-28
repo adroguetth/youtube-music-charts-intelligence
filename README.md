@@ -81,13 +81,6 @@ youtube-music-charts-intelligence-main/
 │   ├── 5_export/                  # Script 5: final export (not operational)
 │   └── genres/                    # Shared music genre taxonomy (under review)
 ├── scripts_deprecated/            # Previously published obsolete code
-├── dashboard/                     # Streamlit dashboard (KPIs, charts, tables)
-│   ├── app.py                     # Dashboard entry point
-│   ├── components/                # Cards, KPIs, charts, tables, theme
-│   ├── config/                    # Constants, schema, design, EN/ES i18n
-│   ├── utils/                     # Extractor, data loader, calculations
-│   ├── requirements.txt           # Dashboard dependencies
-│   └── AGENTS.md                  # Context for agents (dashboard)
 ├── charts_archive/                # Weekly SQLite databases and enriched files
 │   ├── 1_download-chart/          # Script 1 output
 │   ├── 2_1.countries-genres-artist/  # Script 2.1 output
