@@ -1,6 +1,6 @@
 # 🎵 YouTube Music Charts Intelligence
 
-> **Project status:** under active development. This README is a **draft in construction**: several scripts are still being tested or are not yet operational. Content will change as the project progresses.
+> **Project status:** under active development. This README is a **draft in construction**: several scripts are still being tested or are pending audit. Content will change as the project progresses.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-9ecae1?style=flat-square&logo=open-source-initiative&logoColor=white)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
@@ -17,6 +17,7 @@
 - [Position in the Pipeline](#-position-in-the-pipeline)
 - [Repository Structure](#-repository-structure)
 - [Current Status (Draft in Construction)](#-current-status-draft-in-construction)
+- [Daily Log](#-daily-log)
 - [Quick Installation](#-quick-installation)
 - [How to Run the Pipeline](#-how-to-run-the-pipeline)
 - [Dashboard (Streamlit)](#-dashboard-streamlit)
@@ -54,14 +55,11 @@ The entire flow is designed to be **idempotent**: re-running a stage does not du
 | Stage | Script | Purpose | Status |
 | :--- | :--- | :--- | :--- |
 | **1** | `scripts/1_download_chart` | Download weekly charts from YouTube and save to SQLite + CSV | 🧪 Testing |
-| **2.1** | `scripts/2_1_country_genre` | Resolve country, canonical genre, and macro-genre per artist | ✅ Full / Production |
-| **2.2** | `scripts/2_2_song_catalog` | Build the idempotent artist → song catalog | 🧪 Testing |
+| **2.1** | `scripts/2_1_country_genre` | Resolve country, canonical genre, and macro-genre per artist | ✅ Full / Operational |
+| **2.2** | `scripts/2_2_song_catalog` | Build the idempotent artist → song catalog | 🧪 Testing — Pending audit |
 | **3** | `scripts/3_enrich_chart_data` | Enrich each chart row with video metadata | 🧪 Testing |
 | **4** | `scripts/4_report_generator` | Generate reports and notebooks | ❌ Not operational |
 | **5** | `scripts/5_export` | Export and publish final artifacts | ❌ Not operational |
-
-> Script 2.1 is no longer in test mode: it runs in full production mode.  
-> Scripts 4 and 5 are not yet operational.
 
 ---
 
@@ -81,7 +79,7 @@ youtube-music-charts-intelligence-main/
 │   ├── 3_enrich_chart_data/       # Script 3: video metadata enrichment
 │   ├── 4_report_generator/        # Script 4: reports and notebooks (not operational)
 │   ├── 5_export/                  # Script 5: final export (not operational)
-│   ├── genres/                    # Shared music genre taxonomy
+│   ├── genres/                    # Shared music genre taxonomy (under review)
 │   ├── deprecated/                # Previously published obsolete code
 │   └── obsolete_scripts/          # Historical implementations for reference
 ├── dashboard/                     # Streamlit dashboard (KPIs, charts, tables)
@@ -111,17 +109,37 @@ This README is a **draft in construction**. The following table reflects the cur
 | Component | Status | Notes |
 | :--- | :--- | :--- |
 | Script 1 — Chart download | 🧪 Testing | Under active testing |
-| Script 2.1 — Countries and genres | ✅ Full | Production mode; no longer limited to a test subset |
-| Script 2.2 — Song catalog | 🧪 Testing | Idempotent artist → song catalog under validation |
+| Script 2.1 — Countries and genres | ✅ Full | Execution without errors; Gemma 4 issue resolved |
+| Script 2.2 — Song catalog | 🧪 Testing | Reviewed; only audit stage remains; may show limit-type errors |
 | Script 3 — Enrichment | 🧪 Testing | Video metadata enrichment under validation |
 | Script 4 — Reports | ❌ Not operational | Not implemented yet |
 | Script 5 — Export | ❌ Not operational | Not implemented yet |
 | Streamlit dashboard | 🚧 In progress | 9 analyses implemented; visual adjustments pending |
 | Documentation `doc_en/` | 📄 Subject to change | English docs may be revised |
 | Documentation `doc_es/` | ❌ Not available | Spanish documentation not available / not updated |
+| Genre dictionaries `scripts/genres/` | 🔍 Under review | Duplicate genres removed from database and dictionaries |
 | Main README | 📄 Draft | This file; will be replaced when the project stabilizes |
 
-If you are going to continue the work, first read **`AGENTS.md`** in the root (source of truth for AI agents) and **`dashboard/AGENTS.md>`** (dashboard context).
+---
+
+## 📅 Daily Log
+
+### Sun Dec 27 2026 — Latest updates
+
+**Script 2.1 — Tests**
+- Execution completed without errors.
+- Gemma 4: failures are caused only by high model demand on Google AI Studio, not by an error in the script. It is a free model hosted on Google's servers.
+
+**Script 2.2 — Review**
+- Code reviewed; only the audit stage remains.
+- May work but could present limit-type errors.
+
+**Genre dictionaries — `scripts/genres/`**
+- Dictionaries reviewed; duplicate genres found and removed from the database and dictionaries.
+- Corrections made:
+  - `balada romántica` appears in both Latin Pop and Ballad; the first is preferred since the romantic genre refers to Latin Pop.
+  - `experimental rock` and `experimental pop` appeared twice in `scripts/genres/global/experimental_prog_art.py`; fixed.
+  - In `scripts/genres/regional/oriental_asia/j_pop_j_rock.py`: `kayokyoku` appeared twice (in Showa pop and in Enka); the first label is preferred.
 
 ---
 
@@ -165,19 +183,21 @@ python -m scripts.1_download_chart --terminal --use-chrome --country us
 python -m scripts.1_download_chart --terminal --use-chrome --force
 ```
 
-### Script 2.1 — Countries and genres per artist (full production mode)
+### Script 2.1 — Countries and genres per artist (full operational mode)
 
 ```bash
 python -m scripts.2_1_country_genre
 ```
 
-> Script 2.1 now runs in **full production mode**. It is no longer limited to a test subset of artists.
+> Script 2.1 is now fully operational. Make sure `config.TEST_ONLY_FIRST_N_ARTISTS` is set to `None` for a full production run.
 
-### Script 2.2 — Song catalog (testing)
+### Script 2.2 — Song catalog (testing, pending audit)
 
 ```bash
 python -m scripts.2_2_song_catalog
 ```
+
+> Reviewed; only the audit stage remains. May present limit-type errors.
 
 ### Script 3 — Video metadata enrichment (testing)
 
