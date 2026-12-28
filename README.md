@@ -123,6 +123,13 @@ This README is a **draft in construction**. The following table reflects the cur
 
 ## 📅 Daily Log
 
+### Mon Dec 28 2026 — Latest updates
+
+**Script 3 — Operational (pending audit)**
+- Operational using **YouTube Data API v3**.
+- Daily quota of **2,000 requests**, sufficient for the project (at most ~900 scans required).
+- A **cache system** was implemented to store variants, avoiding two or more queries to the same song within the chart.
+
 ### Sun Dec 27 2026 — Latest updates
 
 **Script 2.1 — Tests**
