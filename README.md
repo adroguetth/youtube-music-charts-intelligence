@@ -129,6 +129,7 @@ This README is a **draft in construction**. The following table reflects the cur
 - Available at: https://youtube-music-charts-intelligence.streamlit.app/
 - Still missing **metrics and trend charts**.
 - Directory structure (testing and updates phase):
+- Markets to be analyzed: Global, Brazil, Colombia, United Kingdom, India, Japan, South Korea, Mexico, and United States.
 
 ```
 /dashboard/
