@@ -61,11 +61,11 @@ GENRE_MAPPINGS: Dict[str, Tuple[str, str, str]] = {
     'funk br': ('Funk Brasileiro', 'Brazilian Funk', 'funk br'),
     'funk nacional': ('Funk Brasileiro', 'Brazilian Funk', 'funk nacional'),
     'funk do brasil': ('Funk Brasileiro', 'Brazilian Funk', 'funk do brasil'),
-    'funk carioca': ('Funk Brasileiro', 'Funk Carioca', 'funk carioca'),
+    'funk carioca': ('Funk Brasileiro', 'Brazilian Funk', 'funk carioca'),
     'funk brasileño': ('Funk Brasileiro', 'Brazilian Funk', 'funk brasileño'),
 
     ## Funk carioca / Favela funk
-    'carioca funk': ('Funk Brasileiro', 'Funk Carioca', 'carioca funk'),
+    'carioca funk': ('Funk Brasileiro', 'Brazilian Funk', 'carioca funk'),
     'favela funk': ('Funk Brasileiro', 'Favela Funk', 'favela funk'),
     'funk do rio': ('Funk Brasileiro', 'Funk do Rio', 'funk do rio'),
     'funk do rio de janeiro': ('Funk Brasileiro', 'Funk do Rio', 'funk do rio de janeiro'),
