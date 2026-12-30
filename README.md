@@ -52,14 +52,14 @@ The entire flow is designed to be **idempotent**: re-running a stage does not du
   from YouTube     per artist           (artist → song)       enrichment         and final analysis   of results
 ```
 
-| Stage | Script | Purpose | Status |
-| :--- | :--- | :--- | :--- |
-| **1** | `scripts/1_download_chart` | Download weekly charts from YouTube and save to SQLite + CSV | 🧪 Testing |
-| **2.1** | `scripts/2_1_country_genre` | Resolve country, canonical genre, and macro-genre per artist | ✅ Full / Operational |
-| **2.2** | `scripts/2_2_song_catalog` | Build the idempotent artist → song catalog | 🧪 Testing — Pending audit |
-| **3** | `scripts/3_enrich_chart_data` | Enrich each chart row with video metadata | 🧪 Testing |
-| **4** | `scripts/4_report_generator` | Generate reports and notebooks | ❌ Not operational |
-| **5** | `scripts/5_export` | Export and publish final artifacts | ❌ Not operational |
+| Stage   | Script                        | Purpose                                                      | Status                     |
+|:------- |:----------------------------- |:------------------------------------------------------------ |:-------------------------- |
+| **1**   | `scripts/1_download_chart`    | Download weekly charts from YouTube and save to SQLite + CSV | 🧪 Testing                 |
+| **2.1** | `scripts/2_1_country_genre`   | Resolve country, canonical genre, and macro-genre per artist | ✅ Full / Operational       |
+| **2.2** | `scripts/2_2_song_catalog`    | Build the idempotent artist → song catalog                   | 🧪 Testing — Pending audit |
+| **3**   | `scripts/3_enrich_chart_data` | Enrich each chart row with video metadata                    | 🧪 Testing                 |
+| **4**   | `scripts/4_report_generator`  | Generate reports and notebooks                               | ❌ Not operational          |
+| **5**   | `scripts/5_export`            | Export and publish final artifacts                           | ❌ Not operational          |
 
 ---
 
@@ -81,6 +81,12 @@ youtube-music-charts-intelligence-main/
 │   ├── 5_export/                  # Script 5: final export (not operational)
 │   └── genres/                    # Shared music genre taxonomy (under review)
 ├── scripts_deprecated/            # Previously published obsolete code
+├── dashboard/                     # Streamlit dashboard (KPIs, charts, tables)
+│   ├── app.py                     # Dashboard entry point
+│   ├── components/                # Cards, KPIs, charts, tables, theme
+│   ├── config/                    # Constants, schema, design, EN/ES i18n
+│   ├── utils/                     # Extractor, data loader, calculations
+│   └── requirements.txt           # Dashboard dependencies
 ├── charts_archive/                # Weekly SQLite databases and enriched files
 │   ├── 1_download-chart/          # Script 1 output
 │   ├── 2_1.countries-genres-artist/  # Script 2.1 output
@@ -98,27 +104,45 @@ youtube-music-charts-intelligence-main/
 
 This README is a **draft in construction**. The following table reflects the current operational state:
 
-| Component | Status | Notes |
-| :--- | :--- | :--- |
-| Script 1 — Chart download | 🧪 Testing | Under active testing |
-| Script 2.1 — Countries and genres | ✅ Full | Execution without errors; Gemma 4 issue resolved |
-| Script 2.2 — Song catalog | 🧪 Testing | Reviewed; only audit stage remains; may show limit-type errors |
-| Script 3 — Enrichment | 🧪 Testing | Video metadata enrichment under validation |
-| Script 4 — Reports | ❌ Not operational | Not implemented yet |
-| Script 5 — Export | ❌ Not operational | Not implemented yet |
-| Streamlit dashboard | 🚧 In progress | 9 analyses implemented; visual adjustments pending |
-| Documentation `doc_en/` | 📄 Subject to change | English docs may be revised |
-| Documentation `doc_es/` | ❌ Not available | Spanish documentation not available / not updated |
-| Genre dictionaries `scripts/genres/` | 🔍 Under review | Duplicate genres removed from database and dictionaries |
-| Main README | 📄 Draft | This file; will be replaced when the project stabilizes |
+| Component                            | Status               | Notes                                                          |
+|:------------------------------------ |:-------------------- |:-------------------------------------------------------------- |
+| Script 1 — Chart download            | 🧪 Testing           | Under active testing                                           |
+| Script 2.1 — Countries and genres    | ✅ Full               | Execution without errors; Gemma 4 issue resolved               |
+| Script 2.2 — Song catalog            | 🧪 Testing           | Reviewed; only audit stage remains; may show limit-type errors |
+| Script 3 — Enrichment                | 🧪 Testing           | Video metadata enrichment under validation                     |
+| Script 4 — Reports                   | ❌ Not operational    | Not implemented yet                                            |
+| Script 5 — Export                    | ❌ Not operational    | Not implemented yet                                            |
+| Streamlit dashboard                  | 🚧 In progress        | 9 analyses implemented; visual adjustments pending             |
+| Documentation `doc_en/`              | 📄 Subject to change | English docs may be revised                                    |
+| Documentation `doc_es/`              | ❌ Not available      | Spanish documentation not available / not updated              |
+| Genre dictionaries `scripts/genres/` | 🔍 Under review      | Duplicate genres removed from database and dictionaries        |
+| Main README                          | 📄 Draft             | This file; will be replaced when the project stabilizes        |
 
 ---
 
 ## 📅 Daily Log
 
+### Wed Dec 30 2026 — Latest updates
+
+**Streamlit dashboard — Public (primitive version)**
+
+- Available at: https://youtube-music-charts-intelligence.streamlit.app/
+- Still missing **metrics and trend charts**.
+- Directory structure (testing and updates phase):
+
+```
+/dashboard/
+├── components/
+├── config/
+├── utils/
+├── app.py
+└── requirements.txt   # Minimum versions used by the dashboard.
+```
+
 ### Mon Dec 28 2026 — Latest updates
 
 **Script 3 — Operational (pending audit)**
+
 - Operational using **YouTube Data API v3**.
 - Daily quota of **2,000 requests**, sufficient for the project (at most ~900 scans required).
 - A **cache system** was implemented to store variants, avoiding two or more queries to the same song within the chart.
@@ -126,14 +150,17 @@ This README is a **draft in construction**. The following table reflects the cur
 ### Sun Dec 27 2026 — Latest updates
 
 **Script 2.1 — Tests**
+
 - Execution completed without errors.
 - Gemma 4: failures are caused only by high model demand on Google AI Studio, not by an error in the script. It is a free model hosted on Google's servers.
 
 **Script 2.2 — Review**
+
 - Code reviewed; only the audit stage remains.
 - May work but could present limit-type errors.
 
 **Genre dictionaries — `scripts/genres/`**
+
 - Dictionaries reviewed; duplicate genres found and removed from the database and dictionaries.
 - Corrections made:
   - `balada romántica` appears in both Latin Pop and Ballad; the first is preferred since the romantic genre refers to Latin Pop.
@@ -246,19 +273,19 @@ The dashboard lives in `dashboard/` and offers:
 
 ## 📚 Documentation
 
-| Language | Path | Status |
-| :--- | :--- | :--- |
-| English | `doc_en/` | 📄 Subject to change |
-| Spanish | `doc_es/` | ❌ Not available / not updated |
+| Language | Path      | Status                        |
+|:-------- |:--------- |:----------------------------- |
+| English  | `doc_en/` | 📄 Subject to change          |
+| Spanish  | `doc_es/` | ❌ Not available / not updated |
 
 Each implemented stage has its own detailed document in `doc_en/`:
 
-| Document | Script | Description |
-| :--- | :--- | :--- |
-| `doc_en/1_download.md` | 1 | Automated download of YouTube Charts |
-| `doc_en/2_1.build_artist_db.md` | 2.1 | Artist database: country and genre |
-| `doc_en/2_2.song_catalog.md` | 2.2 | Idempotent artist → song catalog |
-| `doc_en/3_enrich_chart_data.md` | 3 | Video metadata enrichment |
+| Document                        | Script | Description                          |
+|:------------------------------- |:------ |:------------------------------------ |
+| `doc_en/1_download.md`          | 1      | Automated download of YouTube Charts |
+| `doc_en/2_1.build_artist_db.md` | 2.1    | Artist database: country and genre   |
+| `doc_en/2_2.song_catalog.md`    | 2.2    | Idempotent artist → song catalog     |
+| `doc_en/3_enrich_chart_data.md` | 3      | Video metadata enrichment            |
 
 > All documents follow the same style: badges, pipeline position, data model, flow diagram, execution, environment variables, troubleshooting, and FAQ. Content may change as the project evolves.
 
