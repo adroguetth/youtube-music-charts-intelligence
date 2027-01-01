@@ -52,14 +52,14 @@ The entire flow is designed to be **idempotent**: re-running a stage does not du
   from YouTube     per artist           (artist → song)       enrichment         and final analysis   of results
 ```
 
-| Stage   | Script                        | Purpose                                                      | Status                     |
-|:------- |:----------------------------- |:------------------------------------------------------------ |:-------------------------- |
-| **1**   | `scripts/1_download_chart`    | Download weekly charts from YouTube and save to SQLite + CSV | 🧪 Testing                 |
-| **2.1** | `scripts/2_1_country_genre`   | Resolve country, canonical genre, and macro-genre per artist | ✅ Full / Operational       |
-| **2.2** | `scripts/2_2_song_catalog`    | Build the idempotent artist → song catalog                   | 🧪 Testing — Pending audit |
-| **3**   | `scripts/3_enrich_chart_data` | Enrich each chart row with video metadata                    | 🧪 Testing                 |
-| **4**   | `scripts/4_report_generator`  | Generate reports and notebooks                               | ❌ Not operational          |
-| **5**   | `scripts/5_export`            | Export and publish final artifacts                           | ❌ Not operational          |
+| Stage | Script | Purpose | Status |
+| :--- | :--- | :--- | :--- |
+| **1** | `scripts/1_download_chart` | Download weekly charts from YouTube and save to SQLite + CSV | 🧪 Testing |
+| **2.1** | `scripts/2_1_country_genre` | Resolve country, canonical genre, and macro-genre per artist | ✅ Full / Operational |
+| **2.2** | `scripts/2_2_song_catalog` | Build the idempotent artist → song catalog | 🧪 Testing — Pending audit |
+| **3** | `scripts/3_enrich_chart_data` | Enrich each chart row with video metadata | 🧪 Testing |
+| **4** | `scripts/4_report_generator` | Generate reports and notebooks | ❌ Not operational |
+| **5** | `scripts/5_export` | Export and publish final artifacts | ❌ Not operational |
 
 ---
 
@@ -86,7 +86,8 @@ youtube-music-charts-intelligence-main/
 │   ├── components/                # Cards, KPIs, charts, tables, theme
 │   ├── config/                    # Constants, schema, design, EN/ES i18n
 │   ├── utils/                     # Extractor, data loader, calculations
-│   └── requirements.txt           # Dashboard dependencies
+│   ├── requirements.txt           # Dashboard dependencies
+│   └── AGENTS.md                  # Context for agents (dashboard)
 ├── charts_archive/                # Weekly SQLite databases and enriched files
 │   ├── 1_download-chart/          # Script 1 output
 │   ├── 2_1.countries-genres-artist/  # Script 2.1 output
@@ -104,31 +105,173 @@ youtube-music-charts-intelligence-main/
 
 This README is a **draft in construction**. The following table reflects the current operational state:
 
-| Component                            | Status               | Notes                                                          |
-|:------------------------------------ |:-------------------- |:-------------------------------------------------------------- |
-| Script 1 — Chart download            | 🧪 Testing           | Under active testing                                           |
-| Script 2.1 — Countries and genres    | ✅ Full               | Execution without errors; Gemma 4 issue resolved               |
-| Script 2.2 — Song catalog            | 🧪 Testing           | Reviewed; only audit stage remains; may show limit-type errors |
-| Script 3 — Enrichment                | 🧪 Testing           | Video metadata enrichment under validation                     |
-| Script 4 — Reports                   | ❌ Not operational    | Not implemented yet                                            |
-| Script 5 — Export                    | ❌ Not operational    | Not implemented yet                                            |
-| Streamlit dashboard                  | 🚧 In progress        | 9 analyses implemented; visual adjustments pending             |
-| Documentation `doc_en/`              | 📄 Subject to change | English docs may be revised                                    |
-| Documentation `doc_es/`              | ❌ Not available      | Spanish documentation not available / not updated              |
-| Genre dictionaries `scripts/genres/` | 🔍 Under review      | Duplicate genres removed from database and dictionaries        |
-| Main README                          | 📄 Draft             | This file; will be replaced when the project stabilizes        |
+| Component | Status | Notes |
+| :--- | :--- | :--- |
+| Script 1 — Chart download | 🧪 Testing | Under active testing |
+| Script 2.1 — Countries and genres | ✅ Full | Execution without errors; Gemma 4 issue resolved |
+| Script 2.2 — Song catalog | 🧪 Testing | Reviewed; only audit stage remains; may show limit-type errors |
+| Script 3 — Enrichment | 🧪 Testing | Video metadata enrichment under validation |
+| Script 4 — Reports | ❌ Not operational | Not implemented yet |
+| Script 5 — Export | ❌ Not operational | Not implemented yet |
+| Streamlit dashboard | 🚧 In progress | 9 analyses implemented; visual adjustments pending |
+| Documentation `doc_en/` | 📄 Subject to change | English docs may be revised |
+| Documentation `doc_es/` | ❌ Not available | Spanish documentation not available / not updated |
+| Genre dictionaries `scripts/genres/` | 🔍 Under review | Duplicate genres removed from database and dictionaries |
+| Main README | 📄 Draft | This file; will be replaced when the project stabilizes |
 
 ---
 
 ## 📅 Daily Log
 
+### Thu Dec 31 2026 — Latest updates
+
+**Dashboard: Country Insights — Cross-sectional base**
+
+- Fourth tab **Country Insights / Análisis del País** visible only in the 8 country markets; Global keeps its 3 tabs (Summary, Deep Dive, Full Data).
+- Universal cards for all countries:
+  - Top 10 concentration: donut in 5 fixed bands (#1 song, Ranks 2–3, Ranks 4–10, Ranks 11–25, Rest of chart).
+  - Tenure on chart: stepped area by weeks on chart.
+  - Solo vs multi-artist: 3 bands (Solo, 2 artists, 3+ artists).
+  - Domestic vs international: donut (red domestic / blue international).
+  - Engagement quality: KPIs of valid engagement and comments per 1K views.
+  - Views by scene: bars by market scenes.
+  - Top scenes: bars with real `genre_scene` values (top 6 + Other).
+  - Top genres: treemap by detailed genre (top 8 + Other) with colors by groups.
+- Visual conventions: white cards with border, title and subtitle; charts without their own title; cards in the same row with equal height; UI text in English/Spanish via `config/i18n.py`.
+
+**1. Brazil — First scene analyzed**
+
+- Brazilian core / Núcleo brasileño: KPIs of songs, % of views and average views for Brazilian Regional and Funk Brasileiro.
+- Top genres as treemap with local core in red and the rest in blue/gray.
+- Top scenes and Views by scene with market scenes.
+- First universal cards for concentration, tenure, artists, internationalization and engagement.
+- Reference W53: core with 72 songs and ~74.5% of views.
+
+**2. Colombia**
+
+- Generalization of the local core block:
+  - Colombian core / Núcleo colombiano with Reggaetón/Trap Latino, Cumbia, Tropical/Salsa/Merengue/Bolero and Vallenato.
+- Top genres with 4 color groups:
+  - Red: local core genres.
+  - Blue: global genres + Multi-genre + other Latin genres.
+  - Green: other world scenes.
+  - Gray: Other.
+- Artist origin / Origen de los artistas (first 3-band scheme):
+  - Red: Colombia.
+  - Blue: Latin scenes.
+  - Green: Other scenes.
+- W53 values: Colombians 54.1%, Latin scenes 30.4%, other scenes 15.6%.
+
+**3. Mexico**
+
+- Mexican core / Núcleo mexicano with Regional Mexicano.
+- Top genres: the non-core Latin macro moves to the blue group; the Mexican core stays in red.
+- Artist origin with 4 bands:
+  - Red: Mexicans.
+  - Blue: United States.
+  - Green: Latin scenes.
+  - Gray: Other scenes.
+- Regional Mexican subgenres / Subgéneros regionales mexicanos: distribution of 100% of core views by subgenre (`core_genre_share`).
+- Regional Mexican origin / Origen del regional mexicano: origin of artists only within the core (`core_artist_origin_share`).
+- Top 10 concentration expanded from 4 to 5 bands.
+- Review of prompts in `scripts/2_1_country_genre` to reduce country/genre false positives; prompts centralized and consumed by AI clients.
+- W53 values: core 48 songs / 48.2% of views / 4.0M average; subgenres Regional Mexicano 46.9%, Norteño 16.7%, Sierreño 16.4%, Corridos 13.7%, Banda 4.8%, Grupero 1.6%; core origin 89.3% Mexicans, 1.7% USA, 9.0% other scenes.
+
+**4. United States**
+
+- Top genres with global scenes scheme:
+  - Red: global scenes + Multi-genre.
+  - Blue: Latin.
+  - Green: other world scenes.
+  - Gray: Other.
+- Global core / Núcleo global: KPIs of global scenes + Multi-genre.
+  - W53: 84 songs, 88.1% of views, 2.43M average views.
+- Artist origin: United States red, Latin scenes blue, Other scenes green.
+  - W53: USA 61.5%, Latin scenes 12.5%, Other scenes 26.0%.
+- Latin scene in the US / Escena latina en EE. UU.:
+  - Subgenres of the Latin scene (Regional Mexicano, Sierreño, Reggaeton, Grupero, Corridos, Cumbia, Norteño…).
+  - Latin scene origin / Origen de la escena latina.
+- Audio language / Idioma del audio: reused treemap at the end of Country Insights, with unique key to avoid clash with Deep Dive.
+
+**5. United Kingdom**
+
+- Took USA as reference, adapting the proximity scene to Africa and Asia instead of Latin America.
+- Global core / Núcleo global shared with USA.
+  - W53: 94 songs, 97.4% of views, 629.5K average views.
+- Artist origin final 3 bands:
+  - Red: United Kingdom.
+  - Blue: United States.
+  - Gray: Other scenes.
+  - W53: UK 47.2%, USA 32.5%, Other scenes 20.4%.
+- Top genres:
+  - Red: global scenes + Multi-genre.
+  - Blue: African and Asian scenes.
+  - Green: other world scenes.
+  - Gray: Other.
+- Other scenes in the UK / Otras escenas en Reino Unido: genre breakdown of all non-global scenes (regional + Multi-scene).
+  - W53: Multi-genre 25.9%, Pakistani Pop 15.7%, K-Pop 12.9%, Afrobeats 12.1%, Indigenous Australian Pop 11.4%, Bollywood 11.3%, Punjabi/Bhangra 10.8%.
+  - Specific African/Asian origin scene card discarded (low value: 5 songs, 100% of that origin).
+- Views by scene with third explicit band for UK:
+  - Red: Global scenes.
+  - Blue: African & Asian scenes.
+  - Green: Latin scenes.
+  - Gray: Other (Oceanian, Multi-scene, empty).
+- Audio language / Idioma del audio at the end of Country Insights.
+
+**6. India**
+
+- Indian core / Núcleo indio with macro Indian Pop.
+  - W53: 74 songs, 69.4% of views, 9.39M average views.
+- Artist origin with 4 bands:
+  - Red: India.
+  - Blue: South Asian scenes.
+  - Green: Latin scenes.
+  - Gray: Other scenes.
+  - W53: India 81.5%, South Asian scenes 7.7%, Latin scenes 4.1%, Other scenes 6.6%.
+- Top genres with local scheme:
+  - Red: Indian core genres (Bollywood, Indian Pop, Punjabi/Bhangra, Bhojpuri, Haryanvi, Indian Film Industry).
+  - Blue: global + Latin (Hip-Hop, Sertanejo).
+  - Green: other scenes.
+  - Gray: Other.
+- Indian core subgenres / Subgéneros del núcleo indio (`core_genre_share`):
+  - W53: Bollywood 26.1%, Indian Pop 26.0%, Punjabi/Bhangra 13.1%, Bhojpuri 11.4%, Haryanvi 9.9%, Indian Film Industry 6.0%, Marathi 3.1%, Telugu 2.6%, Other 1.9%.
+- Audio language / Idioma del audio:
+  - Solid colors, no gradient: red Indian languages, blue other languages (e.g. English), gray Other.
+  - Legend Red: Indian languages / Blue: Other languages / Grey: Other.
+  - Applies in Deep Dive and Country Insights for India.
+- Indian language dictionary / Diccionario de lenguas indias: card below Audio language with explanation of Hindi, Tamil, Telugu, Punjabi and Bihari (family, region, Bihari/Bhojpuri clarification).
+
+**7. Reusable infrastructure created for the prototype**
+
+- `dashboard/config/constants.py`: core markets, origin countries (Latin America, Africa/Asia, South Asia), Indian languages, legends and origin keys per market.
+- `dashboard/config/scenes.py`: scene taxonomy, tiers per market, proximity scenes per market and `OTHER_SCENES`.
+- `dashboard/utils/calculations.py`:
+  - `artist_origin_share`, `core_artist_origin_share`, `scene_artist_origin_share`.
+  - `core_genre_share`, `core_stats`.
+  - `scene_genre_share`.
+  - `granular_genre_share` with `global_core`/`secondary_scenes`.
+  - `view_concentration` in 5 bands.
+  - `language_distribution` and `scene_view_share`.
+- `dashboard/components/charts.py`:
+  - `render_artist_origin_chart`.
+  - `render_genre_share_treemap` with per-market legends.
+  - `render_share_bar_chart`.
+  - `render_language_treemap` with solid colors per market.
+- `dashboard/config/i18n.py`: EN/ES parity and all new keys.
+- `scripts/2_1_country_genre/apis/prompt.py`: shared prompt for future country/genre detections.
+
+**8. Pending and prototype notes**
+
+- Country/genre labels of some artists have known errors in `artist_countries_genres.db`; the user will correct them manually later. The dashboard does not rewrite those data.
+- Coloring and India-specific cards apply only when the market is India; the rest keeps its previous schemes.
+- Japan and South Korea still do not have core, artist origin or language-specific cards; they keep the universal Country Insights cards.
+
 ### Wed Dec 30 2026 — Latest updates
 
 **Streamlit dashboard — Public (primitive version)**
-
 - Available at: https://youtube-music-charts-intelligence.streamlit.app/
 - Still missing **metrics and trend charts**.
-- Markets to be analyzed: Global, Brazil, Colombia, United Kingdom, India, Japan, South Korea, Mexico, and United States.
+- Markets to be analyzed: **Global, Brazil, Colombia, United Kingdom, India, Japan, South Korea, Mexico, and United States**.
 - Directory structure (testing and updates phase):
 
 ```
@@ -143,7 +286,6 @@ This README is a **draft in construction**. The following table reflects the cur
 ### Mon Dec 28 2026 — Latest updates
 
 **Script 3 — Operational (pending audit)**
-
 - Operational using **YouTube Data API v3**.
 - Daily quota of **2,000 requests**, sufficient for the project (at most ~900 scans required).
 - A **cache system** was implemented to store variants, avoiding two or more queries to the same song within the chart.
@@ -151,17 +293,14 @@ This README is a **draft in construction**. The following table reflects the cur
 ### Sun Dec 27 2026 — Latest updates
 
 **Script 2.1 — Tests**
-
 - Execution completed without errors.
 - Gemma 4: failures are caused only by high model demand on Google AI Studio, not by an error in the script. It is a free model hosted on Google's servers.
 
 **Script 2.2 — Review**
-
 - Code reviewed; only the audit stage remains.
 - May work but could present limit-type errors.
 
 **Genre dictionaries — `scripts/genres/`**
-
 - Dictionaries reviewed; duplicate genres found and removed from the database and dictionaries.
 - Corrections made:
   - `balada romántica` appears in both Latin Pop and Ballad; the first is preferred since the romantic genre refers to Latin Pop.
@@ -274,19 +413,19 @@ The dashboard lives in `dashboard/` and offers:
 
 ## 📚 Documentation
 
-| Language | Path      | Status                        |
-|:-------- |:--------- |:----------------------------- |
-| English  | `doc_en/` | 📄 Subject to change          |
-| Spanish  | `doc_es/` | ❌ Not available / not updated |
+| Language | Path | Status |
+| :--- | :--- | :--- |
+| English | `doc_en/` | 📄 Subject to change |
+| Spanish | `doc_es/` | ❌ Not available / not updated |
 
 Each implemented stage has its own detailed document in `doc_en/`:
 
-| Document                        | Script | Description                          |
-|:------------------------------- |:------ |:------------------------------------ |
-| `doc_en/1_download.md`          | 1      | Automated download of YouTube Charts |
-| `doc_en/2_1.build_artist_db.md` | 2.1    | Artist database: country and genre   |
-| `doc_en/2_2.song_catalog.md`    | 2.2    | Idempotent artist → song catalog     |
-| `doc_en/3_enrich_chart_data.md` | 3      | Video metadata enrichment            |
+| Document | Script | Description |
+| :--- | :--- | :--- |
+| `doc_en/1_download.md` | 1 | Automated download of YouTube Charts |
+| `doc_en/2_1.build_artist_db.md` | 2.1 | Artist database: country and genre |
+| `doc_en/2_2.song_catalog.md` | 2.2 | Idempotent artist → song catalog |
+| `doc_en/3_enrich_chart_data.md` | 3 | Video metadata enrichment |
 
 > All documents follow the same style: badges, pipeline position, data model, flow diagram, execution, environment variables, troubleshooting, and FAQ. Content may change as the project evolves.
 
