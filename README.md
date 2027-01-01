@@ -113,7 +113,7 @@ This README is a **draft in construction**. The following table reflects the cur
 | Script 3 — Enrichment | 🧪 Testing | Video metadata enrichment under validation |
 | Script 4 — Reports | ❌ Not operational | Not implemented yet |
 | Script 5 — Export | ❌ Not operational | Not implemented yet |
-| Streamlit dashboard | 🚧 In progress | 9 analyses implemented; visual adjustments pending |
+| Streamlit dashboard | ❌ Currently non-operational due to an error in app.py (🚧 Code in progress)  | 9 analyses implemented; visual adjustments pending |
 | Documentation `doc_en/` | 📄 Subject to change | English docs may be revised |
 | Documentation `doc_es/` | ❌ Not available | Spanish documentation not available / not updated |
 | Genre dictionaries `scripts/genres/` | 🔍 Under review | Duplicate genres removed from database and dictionaries |
